@@ -1,0 +1,4 @@
+__pycache__/
+
+# Capture output: meeting frames show identifiable people (see README, Data and privacy)
+snapshots/

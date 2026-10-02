@@ -103,6 +103,7 @@ Cada fase é um milestone no GitHub.
 - **Milestones.** Um por fase, na ordem acima.
 - **Dependências.** Quando uma tarefa espera outra, a issue marca a outra como "blocked by". Antes de esperar, veja se a tabela acima já tem um provisório.
 - **Pull requests.** Um PR por tarefa, com `Closes #N` na descrição para fechar a issue no merge. Um PR que muda um formato precisa da aprovação dos papéis que leem aquele arquivo.
+- **Quadro.** O [projeto count-people](https://github.com/users/jcconnects/projects/1) mostra todas as issues em Todo, In Progress e Done. Mova o cartão para In Progress ao começar; ele vai para Done sozinho quando o PR que fecha a issue entra. Ao criar uma issue nova, escolha o projeto `count-people` no campo Projects.
 
 ## Regras
 

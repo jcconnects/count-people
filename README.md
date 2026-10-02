@@ -27,7 +27,7 @@ Quatro papéis, um por pessoa. Cada papel cuida das próprias pastas e entrega u
 | C · Trilha clássica | a definir | `results/<run>/classic.csv` |
 | D · Trilha de IA | a definir | `results/<run>/ai.csv` |
 
-As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues), com uma label por papel e um milestone por fase. Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md).
+As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues), com uma label por papel e um milestone por fase, e no [quadro do projeto](https://github.com/users/jcconnects/projects/1). Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md).
 
 ## Início rápido
 

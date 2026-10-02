@@ -1,49 +1,49 @@
 # Pipeline
 
-![Pipeline sketch](pipeline.png)
+![Esboço do pipeline](pipeline.png)
 
-Every stage works on the same twelve views, the camera presets `COUNT_A` to `COUNT_L`. Recalling a preset returns the camera to the same framing every time, so a chair sits at the same pixels in every capture of its view. That is what lets the chairs be mapped once per view and reused for every meeting.
+Todas as etapas trabalham sobre as mesmas doze vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Chamar um preset devolve a câmera sempre ao mesmo enquadramento, então uma cadeira aparece nos mesmos pixels em toda captura daquela vista. É isso que permite mapear as cadeiras uma vez por vista e reaproveitar o mapa em todas as reuniões.
 
-## 1. Capture images (*pegar imagens*): done
+Os arquivos que cada etapa entrega à seguinte estão em [formats.md](formats.md). Quem cuida de cada etapa: [team.md](team.md).
 
-`capture_presets.py` recalls each `COUNT_` preset (twice, for focus), waits until the image holds steady and saves it.
+## 1. Pegar imagens: pronta
 
-- Output: `snapshots/<timestamp>/COUNT_X.jpg` (1920×1080) and a `manifest.json` with preset IDs, capture times and whether each frame settled.
-- The next stages need two kinds of capture:
-  - **Empty reference**: the auditorium with nobody in it and the lights as they are during meetings. Not taken yet; the latest run (2026-10-01) still shows a few people in `COUNT_D`, `COUNT_E` and `COUNT_L`.
-  - **During meetings**: the material to count.
+`capture_presets.py` chama cada preset `COUNT_` (duas vezes, por causa do foco), espera a imagem estabilizar e a salva.
 
-## 2. Chair map (*processar imagens e delimitar cada cadeira*): not started
+- Saída: `snapshots/<timestamp>/COUNT_X.jpg` (1920×1080) e um `manifest.json` com os IDs dos presets, os horários de captura e se cada imagem estabilizou.
+- As próximas etapas precisam de dois tipos de captura:
+  - **Referência vazia**: o auditório sem ninguém e com a iluminação de reunião. Ainda não foi tirada; a última execução (2026-10-01) ainda mostra algumas pessoas em `COUNT_D`, `COUNT_E` e `COUNT_L`.
+  - **Durante reuniões**: o material a contar.
 
-Goal: for each view, the region of every chair on the empty reference, each with a stable ID.
+## 2. Mapa de cadeiras (*processar imagens e delimitar cada cadeira*): não iniciada
 
-- With twelve fixed views, annotating by hand once (CVAT, Label Studio, LabelMe, …) is a realistic option. Automatic detection plus manual correction is the other: the chairs have blue upholstery on a light floor, which suits color segmentation, and general-purpose object detectors have a "chair" class.
-- The views overlap, so the same chair shows up in more than one image. Each physical chair must be counted in exactly one view; decide which view owns it.
-- Check coverage: every seat in the room should belong to some view. The first survey found the camera can't pan far enough to see the far-right seats head-on.
-- A proposal for the output, one file per view:
+Objetivo: para cada vista, a região de cada cadeira na referência vazia, cada uma com um ID estável.
 
-  ```json
-  {"preset": "COUNT_A", "reference": "COUNT_A.jpg", "chairs": [{"id": "A-01", "polygon": [[812, 604], [890, 598], [902, 701], [818, 709]]}]}
-  ```
+- Com doze vistas fixas, anotar à mão uma única vez (CVAT, Label Studio, LabelMe, …) é uma opção realista. A outra é detecção automática com correção manual: as cadeiras têm estofado azul sobre um piso claro, o que favorece segmentação por cor, e detectores de objetos de uso geral têm a classe "chair".
+- As vistas se sobrepõem, então a mesma cadeira aparece em mais de uma imagem. Cada cadeira física deve ser contada em exatamente uma vista; decida qual vista é responsável por ela.
+- Confira a cobertura: todo assento da sala deve pertencer a alguma vista. O primeiro levantamento mostrou que a câmera não gira o bastante para ver de frente os assentos do extremo direito.
+- Saída: um arquivo por vista, `chairmap/COUNT_X.json`, no [formato do mapa de cadeiras](formats.md#mapa-de-cadeiras).
 
-## 3. Occupancy (*comparar imagem do auditório vazio com ele cheio*): not started
+## 3. Ocupação (*comparar imagem do auditório vazio com ele cheio*): não iniciada
 
-Goal: decide for each chair region whether someone is sitting in it, then add up across views. The sketch plans two tracks, to be compared.
+Objetivo: decidir para cada região de cadeira se há alguém sentado nela e somar entre as vistas. O esboço prevê duas trilhas, para comparar.
 
-**Traditional methods (*usando métodos tradicionais*).** Compare each chair region with the same region of the empty reference (pixel difference, SSIM, color histograms) and apply a threshold. Expect to need lighting normalization, and alignment if the framings drift slightly between recalls.
+**Métodos tradicionais (*usando métodos tradicionais*).** Comparar cada região de cadeira com a mesma região da referência vazia (diferença de pixels, SSIM, histogramas de cor) e aplicar um limiar. Espere precisar de normalização de iluminação, e de alinhamento se o enquadramento variar um pouco entre chamadas do preset.
 
-**AI (*usando IA*).** Detect people (for example with a YOLO-family model) and match them to chair regions by overlap, or classify each chair crop as occupied or empty.
+**IA (*usando IA*).** Detectar pessoas (por exemplo com um modelo da família YOLO) e associá-las às regiões de cadeira por sobreposição, ou classificar cada recorte de cadeira como ocupado ou vazio.
 
-Things already seen in real captures that both tracks have to handle:
+As duas trilhas escrevem o mesmo [formato de resultado](formats.md#resultado-de-ocupação), então podem ser comparadas ou combinadas.
 
-- Bags, jackets and laptops left on seats: the region changed, but nobody is sitting there.
-- People standing or walking in the aisles, and staff at the back desk: present, but not seated.
-- Lighting changes with the time of day; evening captures come out darker and bluer.
-- In the wide views (`COUNT_A`, `COUNT_I` to `COUNT_L`), people in front can hide the rows behind them.
+O que já apareceu em capturas reais e que as duas trilhas precisam tratar:
 
-**Evaluation.** Count the seated people by hand in a few meeting captures and compare each track against those counts, per view and in total.
+- Bolsas, casacos e notebooks deixados nos assentos: a região mudou, mas ninguém está sentado ali.
+- Pessoas em pé ou andando nos corredores, e a equipe na mesa do fundo: presentes, mas não sentadas.
+- A iluminação muda com a hora do dia; capturas à noite saem mais escuras e azuladas.
+- Nas vistas amplas (`COUNT_A`, `COUNT_I` a `COUNT_L`), pessoas na frente podem esconder as fileiras de trás.
 
-## Open questions
+**Avaliação.** Contar à mão as pessoas sentadas em algumas capturas de reunião e comparar cada trilha com essas contagens, por vista e no total. O [gabarito](formats.md#gabarito) é por assento, para que erros que se cancelam no total não passem despercebidos.
 
-- Who keeps the meeting captures, where, and for how long (see Data and privacy in the README).
-- When captures run during a meeting, and how often.
+## Questões em aberto
+
+- Quem guarda as capturas de reunião, onde e por quanto tempo (veja Dados e privacidade no README).
+- Quando as capturas acontecem durante uma reunião, e com que frequência.

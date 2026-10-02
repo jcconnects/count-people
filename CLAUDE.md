@@ -1,43 +1,48 @@
 # count-people
 
-Counts how many people are seated in an auditorium during meetings, from snapshots taken by the room's PTZ camera. Overview and status: `README.md`. Stage details: `docs/pipeline.md`. Camera reference: `docs/camera.md`.
+Conta quantas pessoas estão sentadas num auditório durante reuniões, a partir de snapshots da câmera PTZ da sala. Visão geral e situação: `README.md`. Detalhes das etapas: `docs/pipeline.md`. Formatos entre as etapas: `docs/formats.md`. Papéis e fluxo de trabalho da equipe: `docs/team.md`. Referência da câmera: `docs/camera.md`.
 
 ## Pipeline
 
-1. Capture: `capture_presets.py`. Done.
-2. Chair map: a region per chair on an empty-room image of each view. Not started.
-3. Occupancy: per chair region, empty reference vs meeting frame, with a traditional-CV track and an AI track. Not started.
+1. Captura: `capture_presets.py`. Pronta.
+2. Mapa de cadeiras: uma região por cadeira numa imagem do auditório vazio, em cada vista. Não iniciada.
+3. Ocupação: para cada região de cadeira, referência vazia contra imagem de reunião, com uma trilha de visão computacional tradicional e uma trilha de IA. Não iniciada.
 
-All stages share the same 12 views, the camera presets `COUNT_A` to `COUNT_L`. A preset returns to the same framing every time, which is what lets a chair map be drawn once per view.
+Todas as etapas usam as mesmas 12 vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Um preset volta sempre ao mesmo enquadramento, e é isso que permite desenhar o mapa de cadeiras uma vez por vista.
 
-## The camera is shared
+## Equipe
 
-- The auditorium films its events with it. Before anything that moves it (`capture_presets.py`, `ReqPresetCtrl` `Call`, `ReqPtzCtrl`), fetch a snapshot and look at it; if an event seems to be on, stop and ask.
-- Never `Set` or `Del` presets other than `COUNT_<letter>`. IDs 0 to 15 belong to the auditorium.
-- Stick to reads, preset recalls and PTZ moves. Commands marked ⚠ in `docs/command-reference.md` (reboot, factory reset, firmware, network, users) need the user's explicit go-ahead.
-- It is only reachable on the auditorium network (`192.168.50.205`). If it doesn't answer, say so instead of probing other ports or hammering it.
+Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B mapa de cadeiras, C trilha clássica, D trilha de IA. As tarefas são issues no GitHub, com uma label por papel e um milestone por fase. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
 
-## Camera facts that bite
+## A câmera é compartilhada
 
-- Find presets by exact name, `^COUNT_[A-Z]$`, through `ReqGetPreset`; never hardcode IDs (today they are 34 and 37 to 47).
-- Recall a preset twice, waiting for a steady image after each recall, or the frame can stay out of focus. Steady means the snapshot's JPEG size stays within ~2% over three polls; settling takes 3 to over 5 s, so don't use fixed sleeps.
-- Images: `GET http://192.168.50.205:2000/snapshot/PROFILE_000`, no auth. RTSP connections get reset; don't use them.
-- Control: `POST /cmdparse` with base64 credentials in every request. `nResult` 0 is success, -55 is success plus a default-password nag, -56 is bad credentials.
-- Bursts of requests stall the camera for ~30 s. Space control requests and retry with backoff (`with_retries` in `capture_presets.py`).
-- All 69 commands: `docs/command-reference.md`. When it lists a `wCmdId` for a command, send it; without it the camera answers `200` with an empty body.
+- O auditório filma seus eventos com ela. Antes de qualquer coisa que a mova (`capture_presets.py`, `ReqPresetCtrl` `Call`, `ReqPtzCtrl`), busque um snapshot e olhe; se parecer que há um evento acontecendo, pare e pergunte.
+- Nunca use `Set` ou `Del` em presets que não sejam `COUNT_<letra>`. Os IDs 0 a 15 são do auditório.
+- Fique em leituras, chamadas de preset e movimentos PTZ. Os comandos marcados com ⚠ em `docs/command-reference.md` (reinicialização, restauração de fábrica, firmware, rede, usuários) precisam do aval explícito do usuário.
+- Ela só é acessível na rede do auditório (`192.168.50.205`). Se não responder, diga isso em vez de sondar outras portas ou insistir.
 
-## Commands
+## Fatos da câmera que pegam
+
+- Encontre presets pelo nome exato, `^COUNT_[A-Z]$`, via `ReqGetPreset`; nunca fixe IDs no código (hoje são 34 e 37 a 47).
+- Chame um preset duas vezes, esperando a imagem estabilizar depois de cada chamada, senão ela pode ficar fora de foco. Estável quer dizer que o tamanho do JPEG do snapshot fica dentro de ~2% em três leituras seguidas; estabilizar leva de 3 a mais de 5 s, então não use esperas fixas.
+- Imagens: `GET http://192.168.50.205:2000/snapshot/PROFILE_000`, sem autenticação. Conexões RTSP são derrubadas; não use.
+- Controle: `POST /cmdparse` com as credenciais em base64 em toda requisição. `nResult` 0 é sucesso, -55 é sucesso com aviso de senha padrão, -56 é credencial errada.
+- Rajadas de requisições travam a câmera por ~30 s. Espace as requisições de controle e tente de novo com backoff (`with_retries` em `capture_presets.py`).
+- Os 69 comandos: `docs/command-reference.md`. Quando ele lista um `wCmdId` para um comando, envie; sem ele a câmera responde `200` com o corpo vazio.
+
+## Comandos
 
 ```bash
 python3 capture_presets.py [COUNT_A ...] [--recalls N] [--min-wait S] [--max-wait S] [--return-to PRESET]
 ```
 
-## Conventions
+## Convenções
 
-- `capture_presets.py` is stdlib-only so it runs on any machine on the auditorium network. Keep it that way.
-- Credentials come from `CAMERA_USER` and `CAMERA_PASSWORD` (default `admin` / `admin`). Don't hardcode others.
-- When a change affects what the docs describe (presets, stage status, camera behavior), update `README.md` and `docs/` in the same change.
+- `capture_presets.py` usa só a biblioteca padrão, para rodar em qualquer máquina na rede do auditório. Mantenha assim.
+- As credenciais vêm de `CAMERA_USER` e `CAMERA_PASSWORD` (padrão `admin` / `admin`). Não fixe outras no código.
+- A documentação é em português. Identificadores (pastas, arquivos, campos, comandos) ficam em inglês.
+- Quando uma mudança afeta o que a documentação descreve (presets, situação das etapas, comportamento da câmera, formatos), atualize `README.md` e `docs/` na mesma mudança.
 
-## Data
+## Dados
 
-Meeting snapshots show identifiable people, which is personal data under the LGPD. Never commit images that show people; `snapshots/` is git-ignored.
+Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. As referências vazias em `references/` podem ser commitadas depois de conferir que ninguém aparece nelas.

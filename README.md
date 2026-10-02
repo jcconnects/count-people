@@ -1,58 +1,73 @@
 # count-people
 
-Count how many people are seated in the auditorium during a meeting, using snapshots from the room's PTZ camera.
+Conta quantas pessoas estão sentadas no auditório durante uma reunião, a partir de snapshots da câmera PTZ da sala.
 
-![Pipeline sketch](docs/pipeline.png)
+![Esboço do pipeline](docs/pipeline.png)
 
 ## Pipeline
 
-The sketch above is the plan (labels in Portuguese). Every stage works on the same twelve fixed camera views: the presets `COUNT_A` to `COUNT_L`.
+O esboço acima é o plano. Todas as etapas trabalham sobre as mesmas doze vistas fixas da câmera: os presets `COUNT_A` a `COUNT_L`.
 
-| Stage | What it does | Status |
+| Etapa | O que faz | Situação |
 |---|---|---|
-| 1. Capture images (*pegar imagens*) | Moves the camera through each `COUNT_` preset and saves a snapshot of each | Done: `capture_presets.py` |
-| 2. Chair map (*processar imagens e delimitar cada cadeira*) | Marks the region of every chair on an empty-room image of each view | Not started |
-| 3. Occupancy (*comparar imagem do auditório vazio com ele cheio*) | Compares each chair region between the empty room and the room during a meeting, with traditional methods and with AI | Not started |
+| 1. Pegar imagens | Passa a câmera por cada preset `COUNT_` e salva um snapshot de cada um | Pronta: `capture_presets.py` |
+| 2. Mapa de cadeiras (*processar imagens e delimitar cada cadeira*) | Marca a região de cada cadeira numa imagem do auditório vazio, em cada vista | Não iniciada |
+| 3. Ocupação (*comparar imagem do auditório vazio com ele cheio*) | Compara cada região de cadeira entre o auditório vazio e o auditório durante uma reunião, com métodos tradicionais e com IA | Não iniciada |
 
-Inputs, outputs, candidate approaches and the pitfalls already seen in real captures: [docs/pipeline.md](docs/pipeline.md).
+Entradas, saídas, abordagens candidatas e os problemas já vistos em capturas reais: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
 
-## Quick start
+## Equipe
 
-Capturing needs Python 3 (no packages) and a machine on the auditorium network. Stages 2 and 3 only need the captured images.
+Quatro papéis, um por pessoa. Cada papel cuida das próprias pastas e entrega um tipo de arquivo, e os outros trabalham a partir do formato desse arquivo.
+
+| Papel | Responsável | Entrega |
+|---|---|---|
+| A · Captura e avaliação | @jcconnects | Referências vazias, imagens de reunião, gabarito, avaliação e contagem final |
+| B · Mapa de cadeiras | a definir | `chairmap/` |
+| C · Trilha clássica | a definir | `results/<run>/classic.csv` |
+| D · Trilha de IA | a definir | `results/<run>/ai.csv` |
+
+As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues), com uma label por papel e um milestone por fase. Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md).
+
+## Início rápido
+
+A captura precisa de Python 3 (sem pacotes) e de uma máquina na rede do auditório. As etapas 2 e 3 só precisam das imagens capturadas.
 
 ```bash
-python3 capture_presets.py                          # all COUNT_ presets -> snapshots/<timestamp>/
-python3 capture_presets.py COUNT_A COUNT_F          # only these
-python3 capture_presets.py --return-to Palcogeral   # park the camera on the stage view when done
+python3 capture_presets.py                          # todos os presets COUNT_ -> snapshots/<timestamp>/
+python3 capture_presets.py COUNT_A COUNT_F          # só estes
+python3 capture_presets.py --return-to Palcogeral   # deixa a câmera na vista do palco ao terminar
 ```
 
-A run takes about 90 seconds and writes `COUNT_X.jpg` for every preset, plus a `manifest.json`.
+Uma execução leva cerca de 90 segundos e grava `COUNT_X.jpg` para cada preset, mais um `manifest.json`.
 
-## Before you move the camera
+## Antes de mover a câmera
 
-The camera isn't ours alone: the auditorium uses it to film events, and a capture run swings it through twelve positions.
+A câmera não é só nossa: o auditório a usa para filmar eventos, e uma captura gira a câmera por doze posições.
 
-- Check it's free first: open `http://192.168.50.205:2000/snapshot/PROFILE_000` and make sure no event is going on.
-- Put it back afterwards with `--return-to <preset>`.
-- Don't change or delete the auditorium's own presets (`Palcogeral`, `TRIBUNA`, `MESA`, …). Only the `COUNT_` presets belong to this project.
+- Confira antes se ela está livre: abra `http://192.168.50.205:2000/snapshot/PROFILE_000` e veja se não há evento acontecendo.
+- Devolva a câmera ao terminar, com `--return-to <preset>`.
+- Não altere nem apague os presets do auditório (`Palcogeral`, `TRIBUNA`, `MESA`, …). Só os presets `COUNT_` são deste projeto.
 
-Camera details: [docs/camera.md](docs/camera.md).
+Detalhes da câmera: [docs/camera.md](docs/camera.md).
 
-## Data and privacy
+## Dados e privacidade
 
-Snapshots taken during meetings show identifiable people, which makes them personal data under the LGPD.
+Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os torna dados pessoais pela LGPD.
 
-- `snapshots/` is git-ignored. Share captures through the team's private storage, not the repository.
-- The end product is a count per meeting; don't keep meeting images longer than the analysis needs.
+- `snapshots/` fica fora do git. Compartilhe capturas pelo armazenamento privado da equipe, nunca pelo repositório.
+- O produto final é uma contagem por reunião. Não guarde imagens de reunião por mais tempo do que a análise exige.
 
-## Repository
+## Repositório
 
-| Path | |
+| Caminho | |
 |---|---|
-| `capture_presets.py` | Stage 1: one snapshot per `COUNT_` preset |
-| `docs/camera.md` | The camera: endpoints, presets, quirks |
-| `docs/command-reference.md` | Every command the camera accepts, with its parameters |
-| `docs/pipeline.md` | The stages in detail |
-| `docs/pipeline.excalidraw` | Source of the sketch. Open it at excalidraw.com to edit, then re-export `pipeline.png` |
-| `snapshots/` | Capture output (git-ignored) |
-| `CLAUDE.md` | Project context for Claude Code |
+| `capture_presets.py` | Etapa 1: um snapshot por preset `COUNT_` |
+| `docs/camera.md` | A câmera: endpoints, presets, peculiaridades |
+| `docs/command-reference.md` | Todos os comandos que a câmera aceita, com seus parâmetros |
+| `docs/pipeline.md` | As etapas em detalhe |
+| `docs/formats.md` | Os formatos de arquivo entre as etapas |
+| `docs/team.md` | Papéis, fases e regras de trabalho da equipe |
+| `docs/pipeline.excalidraw` | Fonte do esboço. Abra em excalidraw.com para editar e exporte de novo o `pipeline.png` |
+| `snapshots/` | Saída das capturas (fora do git) |
+| `CLAUDE.md` | Contexto do projeto para o Claude Code |

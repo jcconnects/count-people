@@ -7,8 +7,8 @@ Os papéis se encontram apenas pelos arquivos descritos em [formats.md](formats.
 ```mermaid
 flowchart LR
   subgraph OC ["Ocupação"]
-    C["C · Trilha clássica"]
-    D["D · Trilha de IA"]
+    C["C · Trilha YOLO"]
+    D["D · Trilha multimodal"]
   end
   A1["A · Captura"] -->|"references/"| B["B · Mapa de cadeiras"]
   A1 -->|"snapshots/ e references/"| OC
@@ -25,8 +25,8 @@ Cada seta é um arquivo que um papel escreve e outro lê. A aparece duas vezes: 
 |---|---|---|
 | A · Captura e avaliação | @jcconnects | `capture_presets.py`, `references/`, `evaluation/` |
 | B · Mapa de cadeiras | a definir | `chairmap/` |
-| C · Trilha clássica | a definir | `occupancy/classic/` |
-| D · Trilha de IA | a definir | `occupancy/ai/` |
+| C · Trilha YOLO | a definir | `occupancy/yolo/` |
+| D · Trilha multimodal | a definir | `occupancy/multimodal/` |
 
 ### A · Captura e avaliação
 
@@ -53,25 +53,28 @@ A captura já está escrita, o que abre espaço para a avaliação, e quem avali
 - Compara o mesmo preset entre execuções para medir a deriva. Se as cadeiras se moverem mais que alguns pixels, adiciona um alinhamento que leva os polígonos para cada imagem.
 - Escreve um validador do mapa, um carregador que recorta qualquer cadeira de qualquer imagem e um overlay que desenha polígonos e IDs sobre uma imagem. C e D usam o carregador em vez de escrever o próprio.
 
-### C · Trilha clássica
+### C · Trilha YOLO
 
-*usando métodos tradicionais*. Decide se cada cadeira está ocupada comparando-a com a mesma cadeira no auditório vazio.
-
-- Compara o recorte de cada cadeira na imagem de reunião com o recorte dela na referência.
-- Testa diferença de pixels, SSIM, distância entre histogramas de cor e a fração do azul do assento que continua visível: uma cadeira vazia mostra o estofado, e uma pessoa sentada cobre a maior parte dele.
-- Normaliza a iluminação, já que capturas à noite saem mais escuras e azuladas: casamento de histogramas, ou uma referência por condição de luz.
-- Ajusta os limiares nos rótulos de A, começando pela sessão encenada.
-- Separa bolsas e casacos de pessoas. A região mudou, mas ninguém está sentado ali.
-
-### D · Trilha de IA
-
-*usando IA*. Encontra pessoas sentadas com um modelo pré-treinado e associa cada uma a uma cadeira.
+*usando YOLO*. Encontra pessoas sentadas com um detector pré-treinado e associa cada uma a uma cadeira.
 
 - Começa no primeiro dia, sem mapa: roda um detector de pessoas pré-treinado (família YOLO) nas imagens existentes e conta pessoas por vista.
 - Associa cada pessoa à cadeira cujo polígono contém o quadril dela ou a base da caixa, no máximo uma pessoa por cadeira.
 - Descarta quem está em pé, nos corredores ou na mesa do fundo, usando pontos-chave de pose ou o formato da caixa.
 - Trata pessoas pequenas ou parcialmente escondidas nas vistas amplas (`COUNT_A`, `COUNT_I` a `COUNT_L`), por exemplo com inferência em blocos.
-- Também testa um classificador pequeno sobre recortes de cadeira (ocupada ou vazia), treinado com os rótulos de A.
+- Ajusta o limiar de confiança nos rótulos de A, começando pela sessão encenada.
+
+### D · Trilha multimodal
+
+*usando IA multimodal*. Pergunta a um modelo de visão e linguagem pequeno, rodando na GPU da equipe, se cada cadeira está ocupada.
+
+- Escolhe o modelo: tem de caber na GPU de casa, então a busca fica nos modelos de poucos bilhões de parâmetros (até ~7B, com quantização se precisar). Compara dois ou três candidatos na sessão encenada, por acerto e por tempo por imagem, antes de fixar um.
+- Começa pelo recorte: uma pergunta por cadeira ("há alguém sentado nesta cadeira? responda sim ou não"), com o recorte vindo do carregador de B. É o formato mais simples de avaliar e o que menos depende do tamanho da imagem.
+- Testa depois a vista inteira com os polígonos e IDs desenhados (overlay de B), pedindo a lista de assentos ocupados. Menos chamadas, mas mais fácil de o modelo confundir IDs.
+- Converte a resposta em `score`: a probabilidade do token "sim" quando o modelo expõe isso, senão 0 ou 1 a partir do texto.
+- Mantém o prompt versionado no repositório e igual para todas as vistas; os casos difíceis (bolsa no assento, pessoa em pé na frente) entram no texto do prompt, não em regra à parte.
+- Mede o tempo de uma execução completa (12 vistas vezes o número de cadeiras) e garante que cabe no intervalo entre capturas.
+
+As duas trilhas rodam só localmente. Nenhuma imagem de reunião vai para API externa de IA.
 
 A carga muda com o tempo. O trabalho de B pesa mais no começo, o de C e D quando as reuniões forem capturadas, e o de A segue o calendário da sala. Quando o mapa ficar pronto, B ajuda A a rotular.
 
@@ -81,9 +84,9 @@ Toda entrada que um papel precisa de outro tem um provisório, então ninguém e
 
 | Entrada | Quem faz | Quem precisa | Provisório até existir |
 |---|---|---|---|
-| Referências vazias | A | B, C | As três execuções completas de 1º de outubro. Estão quase vazias, e um preset volta sempre ao mesmo enquadramento, então os polígonos desenhados nelas devem continuar valendo. A medição de deriva de B confirma. |
+| Referências vazias | A | B | As três execuções completas de 1º de outubro. Estão quase vazias, e um preset volta sempre ao mesmo enquadramento, então os polígonos desenhados nelas devem continuar valendo. A medição de deriva de B confirma. |
 | Mapa de cadeiras | B | C, D, A | Uma vista close-up mapeada nos primeiros dias. |
-| Imagens de reunião | A | C, D | A sessão encenada, mais as poucas pessoas que já aparecem nas imagens de 1º de outubro. D também pode começar contando pessoas sem mapa nenhum. |
+| Imagens de reunião | A | C, D | A sessão encenada, mais as poucas pessoas que já aparecem nas imagens de 1º de outubro. C também pode começar contando pessoas sem mapa nenhum. |
 | Rótulos por assento | A | C, D, A | A sessão encenada, em que se sabe quem sentou onde. |
 | Resultados | C, D | A | Um arquivo fictício que marca todas as cadeiras como vazias, suficiente para construir o avaliador. |
 
@@ -99,7 +102,7 @@ Cada fase é um milestone no GitHub.
 ## Como usamos o GitHub
 
 - **Issues.** Uma por tarefa. Cada papel tem uma issue principal com as tarefas dele como sub-issues, e a issue do kickoff reúne as quatro issues de formato.
-- **Labels.** Uma por papel (`A: captura e avaliação`, `B: mapa de cadeiras`, `C: trilha clássica`, `D: trilha de IA`), `formato` para o que toca um formato, e `desbloqueia` para o que outros papéis esperam, que deve vir primeiro.
+- **Labels.** Uma por papel (`A: captura e avaliação`, `B: mapa de cadeiras`, `C: trilha YOLO`, `D: trilha multimodal`), `formato` para o que toca um formato, e `desbloqueia` para o que outros papéis esperam, que deve vir primeiro.
 - **Milestones.** Um por fase, na ordem acima.
 - **Dependências.** Quando uma tarefa espera outra, a issue marca a outra como "blocked by". Antes de esperar, veja se a tabela acima já tem um provisório.
 - **Pull requests.** Um PR por tarefa, com `Closes #N` na descrição para fechar a issue no merge. Um PR que muda um formato precisa da aprovação dos papéis que leem aquele arquivo.
@@ -116,8 +119,8 @@ Cada fase é um milestone no GitHub.
   references/          A
   evaluation/          A  gabarito, avaliador, count.py
   chairmap/            B  mapa, lista de assentos, carregador, overlay
-  occupancy/classic/   C  requirements.txt próprio
-  occupancy/ai/        D  requirements.txt próprio
+  occupancy/yolo/        C  requirements.txt próprio
+  occupancy/multimodal/  D  requirements.txt próprio
   ```
 
 - Cada papel mantém atualizada a sua etapa em [pipeline.md](pipeline.md).

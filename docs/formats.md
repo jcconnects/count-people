@@ -58,8 +58,8 @@ Um arquivo por vista, `chairmap/COUNT_X.json`:
 As duas trilhas rodam do mesmo jeito e escrevem as mesmas colunas:
 
 ```
-python3 -m occupancy.classic snapshots/<run>    # -> results/<run>/classic.csv
-python3 -m occupancy.ai      snapshots/<run>    # -> results/<run>/ai.csv
+python3 -m occupancy.yolo       snapshots/<run>    # -> results/<run>/yolo.csv
+python3 -m occupancy.multimodal snapshots/<run>    # -> results/<run>/multimodal.csv
 ```
 
 ```
@@ -69,7 +69,7 @@ COUNT_B,R03-S08,0.12,0
 ```
 
 - Uma linha por cadeira do mapa, responsável ou não.
-- `score` vai de 0 (certamente vazia) a 1 (certamente ocupada). `occupied` aplica o limiar da própria trilha.
+- `score` vai de 0 (certamente vazia) a 1 (certamente ocupada). `occupied` aplica o limiar da própria trilha. Na trilha YOLO o score vem da confiança da detecção associada à cadeira; na multimodal, da probabilidade da resposta "sim" (ou 0/1 quando o modelo só devolve texto).
 - Como as duas trilhas usam o mesmo comando e as mesmas colunas, A pode rodar qualquer uma delas em execuções que C e D nunca viram, comparar as duas ou combinar os scores.
 
 ## Gabarito

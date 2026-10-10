@@ -12,7 +12,7 @@ O esboço acima é o plano. Todas as etapas trabalham sobre as mesmas doze vista
 |---|---|---|
 | 1. Pegar imagens | Passa a câmera por cada preset `COUNT_` e salva um snapshot de cada um | Pronta: `capture_presets.py` |
 | 2. Mapa de cadeiras (*processar imagens e delimitar cada cadeira*) | Marca a região de cada cadeira numa imagem do auditório vazio, em cada vista | Não iniciada |
-| 3. Ocupação (*comparar imagem do auditório vazio com ele cheio*) | Compara cada região de cadeira entre o auditório vazio e o auditório durante uma reunião, com métodos tradicionais e com IA | Não iniciada |
+| 3. Ocupação (*decidir se cada cadeira está ocupada*) | Decide, para cada região de cadeira, se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno, os dois rodando na GPU da equipe | Não iniciada |
 
 Entradas, saídas, abordagens candidatas e os problemas já vistos em capturas reais: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
 
@@ -24,14 +24,14 @@ Quatro papéis, um por pessoa. Cada papel cuida das próprias pastas e entrega u
 |---|---|---|
 | A · Captura e avaliação | @jcconnects | Referências vazias, imagens de reunião, gabarito, avaliação e contagem final |
 | B · Mapa de cadeiras | a definir | `chairmap/` |
-| C · Trilha clássica | a definir | `results/<run>/classic.csv` |
-| D · Trilha de IA | a definir | `results/<run>/ai.csv` |
+| C · Trilha YOLO | a definir | `results/<run>/yolo.csv` |
+| D · Trilha multimodal | a definir | `results/<run>/multimodal.csv` |
 
 As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues), com uma label por papel e um milestone por fase, e no [quadro do projeto](https://github.com/users/jcconnects/projects/1). Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md).
 
 ## Início rápido
 
-A captura precisa de Python 3 (sem pacotes) e de uma máquina na rede do auditório. As etapas 2 e 3 só precisam das imagens capturadas.
+A captura precisa de Python 3 (sem pacotes) e de uma máquina na rede do auditório. A etapa 2 só precisa das imagens capturadas; a etapa 3 precisa delas e de uma GPU local, onde os modelos rodam.
 
 ```bash
 python3 capture_presets.py                          # todos os presets COUNT_ -> snapshots/<timestamp>/
@@ -57,6 +57,7 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 
 - `snapshots/` fica fora do git. Compartilhe capturas pelo armazenamento privado da equipe, nunca pelo repositório.
 - O produto final é uma contagem por reunião. Não guarde imagens de reunião por mais tempo do que a análise exige.
+- As imagens são processadas só localmente, na GPU da equipe. Nenhuma vai para API externa de IA.
 
 ## Repositório
 

@@ -6,13 +6,13 @@ Conta quantas pessoas estão sentadas num auditório durante reuniões, a partir
 
 1. Captura: `capture_presets.py`. Pronta.
 2. Mapa de cadeiras: uma região por cadeira numa imagem do auditório vazio, em cada vista. Não iniciada.
-3. Ocupação: para cada região de cadeira, referência vazia contra imagem de reunião, com uma trilha de visão computacional tradicional e uma trilha de IA. Não iniciada.
+3. Ocupação: para cada região de cadeira, decidir se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno. As duas rodam localmente, na GPU da equipe. Não iniciada. A visão computacional clássica foi abandonada em 2026-10-09; os motivos estão em `docs/pipeline.md`.
 
 Todas as etapas usam as mesmas 12 vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Um preset volta sempre ao mesmo enquadramento, e é isso que permite desenhar o mapa de cadeiras uma vez por vista.
 
 ## Equipe
 
-Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B mapa de cadeiras, C trilha clássica, D trilha de IA. As tarefas são issues no GitHub, com uma label por papel e um milestone por fase. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
+Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B mapa de cadeiras, C trilha YOLO, D trilha multimodal. As tarefas são issues no GitHub, com uma label por papel e um milestone por fase. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
 
 ## A câmera é compartilhada
 
@@ -45,4 +45,4 @@ python3 capture_presets.py [COUNT_A ...] [--recalls N] [--min-wait S] [--max-wai
 
 ## Dados
 
-Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. As referências vazias em `references/` podem ser commitadas depois de conferir que ninguém aparece nelas.
+Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. Nenhuma imagem de reunião vai para API externa: os modelos das duas trilhas rodam na GPU da equipe. As referências vazias em `references/` podem ser commitadas depois de conferir que ninguém aparece nelas.

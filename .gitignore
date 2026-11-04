@@ -2,3 +2,6 @@ __pycache__/
 
 # Capture output: meeting frames show identifiable people (see README, Data and privacy)
 snapshots/
+
+# Real auditorium images used as track data: they show identifiable people (LGPD)
+docs/imgs/

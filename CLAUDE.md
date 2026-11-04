@@ -6,7 +6,7 @@ Conta quantas pessoas estão sentadas num auditório durante reuniões, a partir
 
 1. Captura: `capture_presets.py`. Pronta.
 2. Mapa de cadeiras: uma região por cadeira numa imagem do auditório vazio, em cada vista. Não iniciada.
-3. Ocupação: para cada região de cadeira, decidir se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno. As duas rodam localmente, na GPU da equipe. Não iniciada. A visão computacional clássica foi abandonada em 2026-10-09; os motivos estão em `docs/pipeline.md`.
+3. Ocupação: para cada região de cadeira, decidir se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno. As duas rodam localmente, na GPU da equipe. Em andamento: contagem da sala em `occupancy/yolo/` (`calibrate_views.py` uma vez, depois `count_room.py`; `viewer.py` abre a interface local). A visão computacional clássica foi abandonada em 2026-10-09; os motivos estão em `docs/pipeline.md`.
 
 Todas as etapas usam as mesmas 12 vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Um preset volta sempre ao mesmo enquadramento, e é isso que permite desenhar o mapa de cadeiras uma vez por vista.
 
@@ -45,4 +45,4 @@ python3 capture_presets.py [COUNT_A ...] [--recalls N] [--min-wait S] [--max-wai
 
 ## Dados
 
-Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. Nenhuma imagem de reunião vai para API externa: os modelos das duas trilhas rodam na GPU da equipe. As referências vazias em `references/` podem ser commitadas depois de conferir que ninguém aparece nelas.
+Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. Nenhuma imagem de reunião vai para API externa: os modelos das duas trilhas rodam na GPU da equipe. Isso inclui abrir as fotos ou as imagens anotadas em `results/` numa conversa com IA; confira resultados pelos CSVs. Para testar a interface (`viewer.py`) com prints, use imagens sintéticas no lugar das reais. O `viewer.py` escuta só em `127.0.0.1`; não troque para `0.0.0.0`. `docs/imgs/` guarda capturas reais e está no `.gitignore`. As referências vazias em `references/` podem ser commitadas depois de conferir que ninguém aparece nelas.

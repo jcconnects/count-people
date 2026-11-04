@@ -12,7 +12,7 @@ O esboço acima é o plano. Todas as etapas trabalham sobre as mesmas doze vista
 |---|---|---|
 | 1. Pegar imagens | Passa a câmera por cada preset `COUNT_` e salva um snapshot de cada um | Pronta: `capture_presets.py` |
 | 2. Mapa de cadeiras (*processar imagens e delimitar cada cadeira*) | Marca a região de cada cadeira numa imagem do auditório vazio, em cada vista | Não iniciada |
-| 3. Ocupação (*decidir se cada cadeira está ocupada*) | Decide, para cada região de cadeira, se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno, os dois rodando na GPU da equipe | Não iniciada |
+| 3. Ocupação (*decidir se cada cadeira está ocupada*) | Decide, para cada região de cadeira, se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno, os dois rodando na GPU da equipe | Em andamento: contagem da sala com YOLO, sem mapa, em [`occupancy/yolo/`](occupancy/yolo/README.md) |
 
 Entradas, saídas, abordagens candidatas e os problemas já vistos em capturas reais: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
 
@@ -67,8 +67,10 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `docs/camera.md` | A câmera: endpoints, presets, peculiaridades |
 | `docs/command-reference.md` | Todos os comandos que a câmera aceita, com seus parâmetros |
 | `docs/pipeline.md` | As etapas em detalhe |
+| `docs/yolo-results.md` | Resultados da trilha YOLO: método, números e limitações |
 | `docs/formats.md` | Os formatos de arquivo entre as etapas |
 | `docs/team.md` | Papéis, fases e regras de trabalho da equipe |
+| `occupancy/yolo/` | Etapa 3, trilha YOLO: contagem da sala, com cada pessoa contada uma vez entre as vistas |
 | `docs/pipeline.excalidraw` | Fonte do esboço. Abra em excalidraw.com para editar e exporte de novo o `pipeline.png` |
 | `snapshots/` | Saída das capturas (fora do git) |
 | `CLAUDE.md` | Contexto do projeto para o Claude Code |

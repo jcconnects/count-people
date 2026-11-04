@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contagem da sala</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div>
+        <h1>Contagem da sala</h1>
+        <p class="brand-sub">Trilha YOLO · cada pessoa contada uma vez entre as 12 vistas</p>
+      </div>
+    </div>
+    <nav class="runs" id="runs" aria-label="Execuções de captura"></nav>
+  </header>
+
+  <main id="app" aria-busy="true">
+    <section class="stats" id="stats" aria-live="polite"></section>
+
+    <section class="workspace">
+      <figure class="stage" id="stage">
+        <div class="stage-toolbar">
+          <h2 class="stage-title" id="stage-title">—</h2>
+          <div class="toggles" role="group" aria-label="O que mostrar">
+            <button class="toggle" type="button" data-toggle="counted" aria-pressed="true">
+              <span class="swatch swatch-counted" aria-hidden="true"></span>Contadas aqui
+            </button>
+            <button class="toggle" type="button" data-toggle="duplicates" aria-pressed="true">
+              <span class="swatch swatch-duplicate" aria-hidden="true"></span>Contadas em outra vista
+            </button>
+            <button class="toggle" type="button" data-toggle="standing" aria-pressed="false">
+              <span class="swatch swatch-standing" aria-hidden="true"></span>Destacar em pé
+            </button>
+          </div>
+        </div>
+        <div class="frame" id="frame">
+          <img id="stage-image" alt="" decoding="async">
+          <svg id="stage-overlay" class="overlay" role="group" aria-label="Pessoas detectadas"></svg>
+          <button class="nav nav-prev" type="button" id="prev" aria-label="Vista anterior">‹</button>
+          <button class="nav nav-next" type="button" id="next" aria-label="Próxima vista">›</button>
+        </div>
+        <figcaption class="inspector" id="inspector" aria-live="polite"></figcaption>
+      </figure>
+
+      <section class="views" aria-labelledby="views-title">
+        <h2 class="section-title" id="views-title">Vistas <span class="hint">← → troca · Esc limpa</span></h2>
+        <div class="grid" id="grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <template id="state-template">
+    <div class="state">
+      <p class="state-title"></p>
+      <p class="state-body"></p>
+      <pre class="state-code"></pre>
+    </div>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

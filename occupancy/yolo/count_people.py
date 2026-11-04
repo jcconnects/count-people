@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Count the people in each camera view of the auditorium with a YOLO pose model (issue #30).
+
+Needs no chair map: it finds people, tells seated from standing by their body keypoints, and
+writes one CSV row per view plus an annotated copy of each image for a human to check.
+
+Usage:
+    python occupancy/yolo/count_people.py                      # every run folder under docs/imgs/
+    python occupancy/yolo/count_people.py docs/imgs/20261022_194351
+    python occupancy/yolo/count_people.py --no-tiles           # one pass per image, for comparison
+
+Output: results/yolo/<run>/counts.csv and results/yolo/<run>/COUNT_X.jpg (annotated, git-ignored).
+"""
+import argparse
+import csv
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from torchvision.ops import nms
+from ultralytics import YOLO
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_IMAGES_ROOT = REPO_ROOT / "docs" / "imgs"
+DEFAULT_OUTPUT_ROOT = REPO_ROOT / "results" / "yolo"
+DEFAULT_MODEL = Path(__file__).resolve().parent / "weights" / "yolo26m-pose.pt"  # downloaded on first run
+
+# --- detection ---
+MIN_PERSON_CONFIDENCE = 0.35  # below this, YOLO's "person" guesses on seats and coats get noisy
+INFERENCE_SIZE_PX = 1280      # long side YOLO sees; the camera frames are 1920x1080
+DUPLICATE_IOU = 0.5           # two boxes overlapping this much are the same person
+CONTAINED_FRACTION = 0.7      # a box this much inside a stronger one is a cut-off copy from a tile edge
+
+# --- tiling: people at the back of the room are only 20-40 px tall in the full frame ---
+TILE_GRID = (2, 2)            # columns, rows; each tile is then seen at ~2x zoom
+TILE_OVERLAP = 0.15           # fraction of a tile shared with its neighbour, so nobody is split in half
+
+# --- seated or standing, from COCO keypoints ---
+SHOULDERS, HIPS, KNEES = (5, 6), (11, 12), (13, 14)
+MIN_KEYPOINT_CONFIDENCE = 0.5
+# Standing, the thigh hangs straight down: hip-to-knee is about 0.9x the shoulder-to-hip length.
+# Seated, the thigh is near horizontal and from the camera's height it shrinks to ~0.2-0.4x.
+STANDING_THIGH_TO_TORSO = 0.6  # not yet tuned on labels (issue #32)
+
+
+@dataclass
+class Person:
+    box: np.ndarray        # x1, y1, x2, y2 in pixels of the full image
+    confidence: float
+    keypoints: np.ndarray  # 17 x 3: x, y, confidence
+    from_tile: bool        # found by a zoomed tile, not by the full-image pass
+    seated: bool = True
+
+
+def tiles_of(width, height):
+    """Yield (x, y, w, h) for an overlapping grid that covers the whole image."""
+    columns, rows = TILE_GRID
+    tile_width = int(width / (columns - (columns - 1) * TILE_OVERLAP))
+    tile_height = int(height / (rows - (rows - 1) * TILE_OVERLAP))
+    for row in range(rows):
+        for column in range(columns):
+            x = round(column * (width - tile_width) / max(columns - 1, 1))
+            y = round(row * (height - tile_height) / max(rows - 1, 1))
+            yield x, y, tile_width, tile_height
+
+
+def detect(model, image, offset=(0, 0), from_tile=False):
+    """Run the pose model on one image (or tile) and return people in full-image coordinates."""
+    result = model.predict(image, imgsz=INFERENCE_SIZE_PX, conf=MIN_PERSON_CONFIDENCE,
+                           classes=[0], verbose=False)[0]
+    if result.boxes is None or len(result.boxes) == 0:
+        return []
+    shift = np.array([offset[0], offset[1]], dtype=np.float32)
+    boxes = result.boxes.xyxy.cpu().numpy() + np.tile(shift, 2)
+    keypoints = result.keypoints.data.cpu().numpy().copy()
+    keypoints[:, :, :2] += shift
+    confidences = result.boxes.conf.cpu().numpy()
+    return [Person(boxes[i], float(confidences[i]), keypoints[i], from_tile) for i in range(len(boxes))]
+
+
+def merge_duplicates(people):
+    """The full pass and the tiles see the same person several times: keep one box per person."""
+    if not people:
+        return []
+    boxes = torch.tensor(np.array([p.box for p in people]), dtype=torch.float32)
+    scores = torch.tensor([p.confidence for p in people])
+    kept = [people[i] for i in nms(boxes, scores, DUPLICATE_IOU).tolist()]  # strongest first
+    # NMS misses the half-person a tile edge produces inside a whole one: drop boxes mostly inside another.
+    unique = []
+    for person in kept:
+        if not any(fraction_inside(person.box, other.box) >= CONTAINED_FRACTION for other in unique):
+            unique.append(person)
+    return unique
+
+
+def fraction_inside(inner, outer):
+    """Share of the inner box's area that lies inside the outer box (0 to 1)."""
+    width = max(0.0, min(inner[2], outer[2]) - max(inner[0], outer[0]))
+    height = max(0.0, min(inner[3], outer[3]) - max(inner[1], outer[1]))
+    area = (inner[2] - inner[0]) * (inner[3] - inner[1])
+    return width * height / area if area > 0 else 0.0
+
+
+def is_seated(keypoints):
+    """Standing only when a whole thigh is visible and hangs down. Legs hidden behind a seat = seated."""
+    for shoulder, hip, knee in zip(SHOULDERS, HIPS, KNEES):
+        if min(keypoints[shoulder, 2], keypoints[hip, 2], keypoints[knee, 2]) < MIN_KEYPOINT_CONFIDENCE:
+            continue
+        torso = keypoints[hip, 1] - keypoints[shoulder, 1]
+        thigh = keypoints[knee, 1] - keypoints[hip, 1]
+        if torso > 0 and thigh / torso > STANDING_THIGH_TO_TORSO:
+            return False
+    return True
+
+
+def count_view(model, image, use_tiles):
+    """All people in one camera view, each marked seated or standing."""
+    full_pass = detect(model, image)
+    people = list(full_pass)
+    if use_tiles:
+        height, width = image.shape[:2]
+        for x, y, w, h in tiles_of(width, height):
+            people += detect(model, image[y:y + h, x:x + w], offset=(x, y), from_tile=True)
+    people = merge_duplicates(people)
+    for person in people:
+        person.seated = is_seated(person.keypoints)
+        # The kept box may come from a tile even when the full pass saw the person too; only
+        # people the full pass missed entirely count as found by the tiles.
+        person.from_tile = person.from_tile and not any(
+            fraction_inside(person.box, seen.box) >= 0.5 or fraction_inside(seen.box, person.box) >= 0.5
+            for seen in full_pass)
+    return people
+
+
+def draw(image, people):
+    """Green box = seated, red = standing, dashed-looking thin box = only the zoomed tiles found it."""
+    canvas = image.copy()
+    for person in people:
+        x1, y1, x2, y2 = person.box.astype(int)
+        color = (60, 200, 60) if person.seated else (40, 40, 230)
+        cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 1 if person.from_tile else 2)
+        cv2.putText(canvas, f"{person.confidence:.2f}", (x1, max(y1 - 4, 10)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, color, 1)
+    return canvas
+
+
+def count_run(model, run_dir, output_root, use_tiles):
+    """Count every COUNT_X.jpg in one capture run; return the rows written to counts.csv."""
+    images = sorted(run_dir.glob("COUNT_*.jpg"))
+    if not images:
+        print(f"{run_dir.name}: no COUNT_*.jpg images, skipped", file=sys.stderr)
+        return []
+    output_dir = output_root / run_dir.name
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    rows = []
+    for path in images:
+        image = cv2.imread(str(path))
+        if image is None:
+            print(f"{path}: unreadable image, skipped", file=sys.stderr)
+            continue
+        people = count_view(model, image, use_tiles)
+        cv2.imwrite(str(output_dir / path.name), draw(image, people))
+        heights = [p.box[3] - p.box[1] for p in people]
+        rows.append({
+            "view": path.stem,
+            "people": len(people),
+            "seated": sum(p.seated for p in people),
+            "standing": sum(not p.seated for p in people),
+            "only_found_by_tiles": sum(p.from_tile for p in people),
+            "smallest_person_px": round(min(heights)) if heights else "",
+            "mean_confidence": round(float(np.mean([p.confidence for p in people])), 2) if people else "",
+        })
+
+    with open(output_dir / "counts.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows
+
+
+def print_summary(run_name, rows):
+    """Per view, then the room as a range: views overlap, so the true total sits between these two."""
+    print(f"\n{run_name}")
+    print(f"  {'view':<8} {'people':>6} {'seated':>6} {'standing':>8} {'tiles':>5} {'min px':>6}")
+    for row in rows:
+        print(f"  {row['view']:<8} {row['people']:>6} {row['seated']:>6} {row['standing']:>8} "
+              f"{row['only_found_by_tiles']:>5} {row['smallest_person_px']:>6}")
+    seated = [row["seated"] for row in rows]
+    # At least as many as the busiest single view; at most every view added up (overlaps counted twice).
+    print(f"  seated in the room: at least {max(seated)}, at most {sum(seated)} (needs the chair map to pin down)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Count people per camera view with YOLO.")
+    parser.add_argument("runs", nargs="*", type=Path,
+                        help=f"capture run folders (default: every folder in {DEFAULT_IMAGES_ROOT})")
+    parser.add_argument("--model", default=str(DEFAULT_MODEL), help="YOLO pose weights")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT_ROOT, help="output root")
+    parser.add_argument("--no-tiles", action="store_true", help="skip the zoomed tiles (faster, misses small people)")
+    args = parser.parse_args()
+
+    runs = args.runs or sorted(p for p in DEFAULT_IMAGES_ROOT.glob("*") if p.is_dir())
+    if not runs:
+        sys.exit(f"No run folders found. Put captures in {DEFAULT_IMAGES_ROOT} or pass a folder.")
+
+    Path(args.model).parent.mkdir(parents=True, exist_ok=True)
+    model = YOLO(args.model)
+    for run_dir in runs:
+        rows = count_run(model, run_dir, args.out, use_tiles=not args.no_tiles)
+        if rows:
+            print_summary(run_dir.name, rows)
+    print(f"\nCSV and annotated images: {args.out}")
+
+
+if __name__ == "__main__":
+    main()

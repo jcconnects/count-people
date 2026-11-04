@@ -1,0 +1,2 @@
+ultralytics>=8.4
+# torch/torchvision with CUDA come from https://download.pytorch.org/whl/cu128, install them first

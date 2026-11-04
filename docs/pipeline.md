@@ -24,13 +24,15 @@ Objetivo: para cada vista, a região de cada cadeira na referência vazia, cada 
 - Confira a cobertura: todo assento da sala deve pertencer a alguma vista. O primeiro levantamento mostrou que a câmera não gira o bastante para ver de frente os assentos do extremo direito.
 - Saída: um arquivo por vista, `chairmap/COUNT_X.json`, no [formato do mapa de cadeiras](formats.md#mapa-de-cadeiras).
 
-## 3. Ocupação (*decidir se cada cadeira está ocupada*): não iniciada
+## 3. Ocupação (*decidir se cada cadeira está ocupada*): em andamento
 
 Objetivo: decidir para cada região de cadeira se há alguém sentado nela e somar entre as vistas. O esboço prevê duas trilhas de IA, para comparar. As duas rodam localmente, na GPU da equipe: nenhuma imagem de reunião sai da máquina, o que resolve a questão da LGPD sem anonimização.
 
 **YOLO (*usando YOLO*).** Detectar pessoas com um modelo pré-treinado da família YOLO e associar cada detecção a uma cadeira pela sobreposição com o polígono do mapa, no máximo uma pessoa por cadeira. Pontos-chave de pose ou o formato da caixa separam quem está sentado de quem está em pé.
 
 **Multimodal (*usando IA multimodal*).** Perguntar a um modelo de visão e linguagem pequeno, para cada recorte de cadeira, se há alguém sentado nela. O modelo ainda não foi escolhido; a restrição é caber na GPU de casa da equipe, então a busca fica nos modelos de poucos bilhões de parâmetros (até ~7B, com quantização se precisar). O modelo entende a cena em vez de medir pixels, e por isso lida com bolsa, casaco e sombra sem regra escrita à mão.
+
+A contagem da sala, sem mapa, já roda: [`occupancy/yolo/`](../occupancy/yolo/README.md), com resultados e conclusões. Como a câmera só gira em torno do próprio centro, uma homografia calibrada uma vez leva cada pixel de uma vista para as outras; cada pessoa é contada só na vista mais ampliada que a detectou. Na reunião de 22/10 isso dá de 136 a 148 pessoas, contra 198 a 210 somando as vistas. Ainda falta gabarito para medir o acerto. Relatório completo: [yolo-results.md](yolo-results.md).
 
 As duas trilhas escrevem o mesmo [formato de resultado](formats.md#resultado-de-ocupação), então podem ser comparadas ou combinadas, por exemplo com o YOLO propondo e o modelo multimodal verificando cada recorte.
 

@@ -24,6 +24,7 @@ python -X utf8 occupancy/multimodal/ground.py     # -> results/qwen_ollama/
 .venv/Scripts/python -X utf8 occupancy/multimodal/verify.py   # YOLO aqui, Qwen no servidor -> results/yolo_qwen_ollama/
 ```
 
+- Se o HTTPS do servidor for de uma autoridade privada (como a "Caddy Local Authority"), peça o certificado raiz ao administrador e aponte `OLLAMA_CA_BUNDLE` para ele. Nunca desligue a verificação: as imagens mostram pessoas identificáveis.
 - `OLLAMA_MODEL` precisa ser o nome exato que o servidor lista em `GET <OLLAMA_URL>/api/tags`. O padrão é `qwen3.8-27b`. `OLLAMA_API_KEY`, opcional, vai como token `Bearer`.
 - O `ground.py` no servidor precisa só de `requests`, `pillow` e `opencv-python`, sem `torch`. O `verify.py` ainda roda o YOLO na máquina local.
 - As saídas vão para pastas próprias (`qwen_ollama`, `yolo_qwen_ollama`), para não sobrescrever as do Qwen3-VL-4B local. O `cost.json` guarda o nome do modelo, e `vram_peak_mb` fica vazio, porque a memória é a do servidor.

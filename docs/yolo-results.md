@@ -9,16 +9,17 @@ Relatório de 2026-11-04. Código e instruções de uso: [`occupancy/yolo/`](../
 > - só conta quem tem um ponto de rosto (nariz, olhos ou orelhas) com confiança ≥ 0,2;
 > - descarta detecções de um bloco cortadas pela borda interna do bloco;
 > - blocos 3×3 a mais nas vistas amplas (`A`, `I` a `L`), onde estava a maioria das pessoas perdidas;
-> - confiança mínima 0,35 → 0,25, e raio de ligação entre vistas 0,5 → 0,75 larguras de corpo.
+> - confiança mínima 0,35 → 0,25, e raio de ligação entre vistas 0,5 → 0,75 larguras de corpo;
+> - duas caixas sobrepostas continuam sendo duas pessoas quando as cabeças estão a mais de 0,5 largura de corpo uma da outra. Em fileira cheia, a caixa de quem está atrás fica quase toda dentro da de quem está na frente, e metade das pessoas ainda perdidas sumia nessa junção.
 >
 > | Ciclo | Gabarito | Antes | Depois |
 > |---|---|---|---|
-> | 19h43 (dev) | 121 | 137 | 117 |
-> | 20h01 (dev) | 129 | 136 | 125 |
-> | 20h27 (teste) | 124 | 142 | 121 |
+> | 19h43 (dev) | 121 | 137 | 120 |
+> | 20h01 (dev) | 129 | 136 | 129 |
+> | 20h27 (teste) | 124 | 142 | 124 |
 > | 20h32 (teste) | 125 | 152 | 115 |
 >
-> Nos ciclos de teste, que nenhum ajuste usou, o erro absoluto médio caiu de 22,5 para 6,5 pessoas, e os erros de contagem (pessoas não contadas, contadas duas vezes ou inventadas) de 94 para 52. O que sobra: gente pequena ou escondida no fundo das vistas amplas, e às 20h32, com 28 pessoas em pé, 22 pessoas não contadas. Os ciclos de desenvolvimento não têm ninguém marcado em pé, então isso ainda não pôde ser ajustado.
+> Nos ciclos de teste, que nenhum ajuste usou, o erro absoluto médio caiu de 22,5 para 5,0 pessoas, e os erros de contagem (pessoas não contadas, contadas duas vezes ou inventadas) de 94 para 53. O total melhora mais que os erros de contagem: parte dos erros que sobram se cancela. O que sobra: gente pequena ou escondida no fundo das vistas amplas, e às 20h32, com 28 pessoas em pé, 22 pessoas não contadas. Os ciclos de desenvolvimento não têm ninguém marcado em pé, então isso ainda não pôde ser ajustado.
 
 ## Resumo
 

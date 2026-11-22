@@ -22,7 +22,7 @@ Cada método escreve `results/<método>/<run>/detections.csv`. Só esta etapa mu
 
 | Experimento | Detecção | O que responde | Situação |
 |---|---|---|---|
-| **YOLO** | YOLO26m-pose na imagem inteira + blocos 2×2, e 3×3 nas vistas amplas; só conta quem tem um ponto de rosto ([`occupancy/yolo/`](../occupancy/yolo/README.md)) | O quanto um detector convolucional pré-treinado resolve sozinho | Rodando. Erro médio de 6,5 pessoas nos ciclos de teste |
+| **YOLO** | YOLO26m-pose na imagem inteira + blocos 2×2, e 3×3 nas vistas amplas; só conta quem tem um ponto de rosto ([`occupancy/yolo/`](../occupancy/yolo/README.md)) | O quanto um detector convolucional pré-treinado resolve sozinho | Rodando. Erro médio de 5,0 pessoas nos ciclos de teste |
 | **Multimodal** | Qwen3-VL-4B em 4 bits, em blocos, pedindo um ponto na cabeça de cada pessoa (`occupancy/multimodal/ground.py`) | Se um modelo multimodal pequeno localiza as pessoas tão bem quanto o YOLO | Escrito, a validar |
 | **YOLO + multimodal** | YOLO com limiar baixo propõe; o Qwen3-VL-4B confere cada recorte (`occupancy/multimodal/verify.py`) | Se o modelo multimodal melhora o YOLO filtrando falsos positivos | Rodou (~1 min por ciclo): piorou, porque os falsos positivos do YOLO eram pedaços de gente e o modelo aprova quase tudo |
 

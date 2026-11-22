@@ -21,8 +21,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import torch
-from torchvision.ops import nms
 from ultralytics import YOLO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # occupancy/, for dedup.py
@@ -40,6 +38,10 @@ MIN_PERSON_CONFIDENCE = 0.25
 INFERENCE_SIZE_PX = 1280      # long side YOLO sees; the camera frames are 1920x1080
 DUPLICATE_IOU = 0.5           # two boxes overlapping this much are the same person
 CONTAINED_FRACTION = 0.7      # a box this much inside a stronger one is a cut-off copy from a tile edge
+# In a full row the box of someone behind sits almost inside the box of the person in front. Two
+# overlapping boxes stay two people when their heads are this many body widths apart (tuned on the
+# development runs, 2026-11-22: half of the people still missed were lost in this merge).
+DISTINCT_HEADS_IN_WIDTHS = 0.5
 
 # --- tiling: people at the back of the room are only 20-40 px tall in the full frame ---
 TILE_GRID = (2, 2)            # columns, rows; each tile is then seen at ~2x zoom
@@ -102,19 +104,43 @@ def detect(model, image, offset=(0, 0), from_tile=False, min_confidence=MIN_PERS
     return [Person(boxes[i], float(confidences[i]), keypoints[i], from_tile) for i in range(len(boxes))]
 
 
+def head_of(person):
+    """Mean of the confident face keypoints, or None when no face keypoint is confident."""
+    face = person.keypoints[list(FACE)]
+    seen = face[face[:, 2] >= MIN_KEYPOINT_CONFIDENCE]
+    return seen[:, :2].mean(axis=0) if len(seen) else None
+
+
+def same_person(person, other):
+    """Overlapping boxes are one person, unless both show a head and the heads are far apart."""
+    if iou(person.box, other.box) < DUPLICATE_IOU and fraction_inside(person.box, other.box) < CONTAINED_FRACTION:
+        return False
+    head, other_head = head_of(person), head_of(other)
+    if head is None or other_head is None:
+        return True
+    width = min(person.box[2] - person.box[0], other.box[2] - other.box[0])
+    return np.linalg.norm(head - other_head) <= DISTINCT_HEADS_IN_WIDTHS * width
+
+
 def merge_duplicates(people):
-    """The full pass and the tiles see the same person several times: keep one box per person."""
-    if not people:
-        return []
-    boxes = torch.tensor(np.array([p.box for p in people]), dtype=torch.float32)
-    scores = torch.tensor([p.confidence for p in people])
-    kept = [people[i] for i in nms(boxes, scores, DUPLICATE_IOU).tolist()]  # strongest first
-    # NMS misses the half-person a tile edge produces inside a whole one: drop boxes mostly inside another.
+    """The full pass and the tiles see the same person several times: keep one box per person.
+
+    Greedy, strongest first: a box is dropped when it overlaps a kept one (IoU, or mostly inside it,
+    like the half-person a tile edge produces) and does not show a different head.
+    """
     unique = []
-    for person in kept:
-        if not any(fraction_inside(person.box, other.box) >= CONTAINED_FRACTION for other in unique):
+    for person in sorted(people, key=lambda p: -p.confidence):
+        if not any(same_person(person, other) for other in unique):
             unique.append(person)
     return unique
+
+
+def iou(a, b):
+    width = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    height = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = width * height
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
 
 
 def fraction_inside(inner, outer):

@@ -9,3 +9,6 @@ docs/imgs/
 # YOLO output: annotated images show people; weights are downloaded, not versioned
 results/**/*.jpg
 occupancy/yolo/weights/
+
+# Python virtual environments
+.venv/

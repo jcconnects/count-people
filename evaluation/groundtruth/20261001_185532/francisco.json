@@ -1,0 +1,71 @@
+{
+ "format": 1,
+ "run": "20261001_185532",
+ "annotator": "francisco",
+ "image_size": [
+  1920,
+  1080
+ ],
+ "views_done": [
+  "COUNT_A",
+  "COUNT_B",
+  "COUNT_C",
+  "COUNT_D",
+  "COUNT_E",
+  "COUNT_F",
+  "COUNT_G",
+  "COUNT_H",
+  "COUNT_I",
+  "COUNT_J",
+  "COUNT_K",
+  "COUNT_L"
+ ],
+ "people": [
+  {
+   "id": 1,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 676.3,
+     "y": 286.4
+    },
+    "COUNT_I": {
+     "x": 12.1,
+     "y": 15.6
+    }
+   }
+  },
+  {
+   "id": 2,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 19.3,
+     "y": 95.0
+    },
+    "COUNT_E": {
+     "x": 479.8,
+     "y": 21.4
+    }
+   }
+  },
+  {
+   "id": 3,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 473.3,
+     "y": 55.8
+    },
+    "COUNT_E": {
+     "x": 915.7,
+     "y": 26.9
+    }
+   }
+  }
+ ],
+ "updated_at": "2026-11-22T17:54:25+00:00"
+}

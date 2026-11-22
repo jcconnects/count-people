@@ -7,79 +7,48 @@ Um formato só muda por pull request aprovado pelos papéis que leem aquele arqu
 | Formato | Quem escreve | Quem lê |
 |---|---|---|
 | [Execução de captura](#execução-de-captura) | A | B, C, D |
-| [Mapa de cadeiras](#mapa-de-cadeiras) | B | C, D, A |
-| [Resultado de ocupação](#resultado-de-ocupação) | C, D | A |
-| [Gabarito](#gabarito) | A | A, e C e D no subconjunto de desenvolvimento |
+| [Detecções](#detecções) | C, D | A |
+| [Gabarito](#gabarito) | B | A, e C e D no subconjunto de desenvolvimento |
+| [Divisão dos ciclos](#divisão-dos-ciclos) | A | todos |
+
+Até 2026-11-22 havia também um mapa de cadeiras (`chairmap/`) e um resultado por cadeira. Saíram com o plano v2: a contagem deduplica por pessoa, com as homografias entre vistas, e não precisa saber onde estão as cadeiras ([pipeline.md](pipeline.md)).
 
 ## Execução de captura
 
 ```
-references/COUNT_X.jpg         auditório vazio, no repositório
 snapshots/<run>/COUNT_X.jpg    1920×1080, armazenamento privado
-snapshots/<run>/manifest.json  ganha "kind": empty | meeting | staged
+snapshots/<run>/manifest.json  IDs dos presets, horários, se cada imagem estabilizou
 ```
 
-- `capture_presets.py` já escreve isto, exceto `references/` e o campo `kind`.
-- `<run>` é o horário da captura, no formato `YYYYMMDD_HHMMSS`.
-- `kind` diz o que a execução contém: `empty` (auditório vazio), `meeting` (reunião real) ou `staged` (sessão encenada pela equipe).
-- As referências podem ir para o repositório porque não mostram ninguém. Confira cada imagem antes, a mesa do fundo inclusive. Imagens de reunião e de sessão encenada nunca vão para o repositório.
+- `capture_presets.py` já escreve isto.
+- `<run>` é o horário da captura, no formato `YYYYMMDD_HHMMSS`. Um ciclo é uma execução: as 12 vistas do mesmo momento.
+- Imagens de reunião e de sessão encenada mostram pessoas e nunca vão para o repositório.
 
-## Mapa de cadeiras
+## Detecções
 
-Um arquivo por vista, `chairmap/COUNT_X.json`:
-
-```json
-{
-  "preset": "COUNT_B",
-  "reference": "references/COUNT_B.jpg",
-  "chairs": [
-    {"id": "R03-S07", "owner": true,
-     "polygon": [[812, 604], [890, 598], [902, 701], [818, 709]]},
-    {"id": "R03-S08", "owner": false,
-     "polygon": [[905, 600], [981, 596], [990, 699], [910, 705]]}
-  ]
-}
-```
-
-- `id` é o assento físico, igual em todas as vistas que o mostram. Esquema: `R<fileira>-S<assento>` com dois dígitos, fileiras contadas a partir do palco e assentos da esquerda para a direita como a câmera vê. Se as cadeiras tiverem numeração própria, use a delas.
-- Exatamente uma vista por assento tem `"owner": true`. Só essas aparições entram na contagem, então nenhum assento conta duas vezes. Listar as aparições com `"owner": false` é opcional; elas ajudam quando o assento está escondido na vista responsável.
-- Os polígonos estão em coordenadas de pixel da referência de 1920×1080.
-- `chairmap/seats.csv` lista todos os assentos da sala, o que torna a cobertura verificável:
-
-  ```
-  id,note
-  R01-S01,
-  R01-S02,
-  R12-S01,longarina
-  ```
-
-## Resultado de ocupação
-
-As duas trilhas rodam do mesmo jeito e escrevem as mesmas colunas:
+Todo método escreve o mesmo arquivo, `results/<método>/<run>/detections.csv`, com uma linha por pessoa detectada em cada vista:
 
 ```
-python3 -m occupancy.yolo       snapshots/<run>    # -> results/<run>/yolo.csv
-python3 -m occupancy.multimodal snapshots/<run>    # -> results/<run>/multimodal.csv
+view,x1,y1,x2,y2,px,py,score
+COUNT_B,812,604,890,708,851,630,0.93
+COUNT_I,,,,,1204,388,1.00
 ```
 
-```
-preset,id,score,occupied
-COUNT_B,R03-S07,0.93,1
-COUNT_B,R03-S08,0.12,0
-```
+- `x1..y2`: caixa em pixels da imagem de 1920×1080. Fica vazia nos métodos que só devolvem pontos (o modelo multimodal apontando cabeças).
+- `px,py`: ponto-âncora, que deve ser o mesmo ponto 3D em todas as vistas. O YOLO usa o meio dos ombros (também no experimento YOLO + multimodal); o modelo multimodal usa o ponto da cabeça que devolve.
+- `score`: de 0 a 1, ou 1 quando o método não dá confiança.
+- Ao lado, opcional, `cost.json`: `{"seconds": ..., "vram_peak_mb": ...}` da execução, lido pela métrica de custo.
 
-- Uma linha por cadeira do mapa, responsável ou não.
-- `score` vai de 0 (certamente vazia) a 1 (certamente ocupada). `occupied` aplica o limiar da própria trilha. Na trilha YOLO o score vem da confiança da detecção associada à cadeira; na multimodal, da probabilidade da resposta "sim" (ou 0/1 quando o modelo só devolve texto).
-- Como as duas trilhas usam o mesmo comando e as mesmas colunas, A pode rodar qualquer uma delas em execuções que C e D nunca viram, comparar as duas ou combinar os scores.
+Métodos e pastas: `results/yolo/`, `results/qwen/` (multimodal) e `results/yolo_qwen/` (YOLO + multimodal). A deduplicação (`occupancy/dedup.py`) e o avaliador (`evaluation/evaluate.py`) leem só este arquivo, então trocar o método não muda o resto. O arquivo tem só coordenadas; as imagens anotadas em `results/` ficam fora do git.
 
 ## Gabarito
 
-Por pessoa, não por assento ([plano de trabalho](plano-trabalho.md)). Um arquivo por ciclo e por anotador, `evaluation/groundtruth/<run>/<anotador>.json`, escrito pelo [rotulador](../evaluation/annotator/README.md):
+`evaluation/groundtruth/<run>/<anotador>.json`, escrito pelo [rotulador](../evaluation/annotator/README.md) (`evaluation/annotator/`), sempre do zero:
 
 ```json
 {
  "format": 1, "run": "20261022_194351", "annotator": "francisco", "image_size": [1920, 1080],
- "views_done": ["COUNT_A"],
+ "views_done": ["COUNT_A", "COUNT_B"],
  "people": [
   {"id": 1, "standing": false, "uncertain": false,
    "points": {"COUNT_A": {"x": 812.0, "y": 604.0}, "COUNT_I": {"x": 1204.0, "y": 388.0}}}
@@ -88,7 +57,22 @@ Por pessoa, não por assento ([plano de trabalho](plano-trabalho.md)). Um arquiv
 }
 ```
 
-- Cada pessoa tem um ponto no centro da cabeça em cada vista em que aparece. O total do ciclo é o número de pessoas.
-- `standing` marca quem está em pé; `uncertain`, os casos duvidosos.
-- `views_done` lista as vistas que o anotador terminou de conferir. O ciclo está pronto com as 12.
-- Os arquivos só têm coordenadas e vão para o repositório. As imagens não.
+- Uma pessoa por objeto, com um ponto no centro da cabeça em cada vista em que aparece. O `id` só precisa ser único no arquivo. O total do ciclo é o número de pessoas.
+- Conta toda pessoa que aparece, sentada ou em pé, inclusive na mesa do fundo e cortada pela borda, desde que a cabeça esteja visível.
+- `standing`: em pé. `uncertain`: o anotador não tem certeza de que é uma pessoa; o avaliador não conta essas nem como acerto nem como erro.
+- `views_done`: vistas que o anotador conferiu por inteiro. Só elas são avaliadas, e o total do ciclo só é comparado com as 12 conferidas.
+- Tem só coordenadas e pode ir para o repositório. O das execuções de teste também, porque os limiares não são ajustados nelas (veja a divisão abaixo).
+
+## Divisão dos ciclos
+
+`evaluation/splits.json` diz qual ciclo serve para quê, por prefixo do nome:
+
+```json
+{"dev": ["20261022_1943", "20261022_2001"],
+ "test": ["20261022_2027", "20261022_2032"],
+ "empty": ["20261001_"]}
+```
+
+- `dev`: limiares e parâmetros só são ajustados aqui.
+- `test`: reservado para a tabela final. Ninguém ajusta nada olhando para ele.
+- `empty`: sala quase vazia, para medir falsos positivos.

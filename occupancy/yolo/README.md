@@ -7,14 +7,16 @@ Conta as pessoas no auditório num momento, cada pessoa uma vez só, mesmo quand
 ```bash
 pip install -r occupancy/yolo/requirements.txt             # torch com CUDA já instalado antes
 python -X utf8 occupancy/yolo/calibrate_views.py           # uma vez, ou quando um preset COUNT_ mudar
-python -X utf8 occupancy/yolo/count_room.py                # número da sala, para cada execução em docs/imgs/
+python -X utf8 occupancy/yolo/count_room.py                # número da sala, para cada execução em snapshots/
 python -X utf8 occupancy/yolo/count_people.py              # só a contagem por vista
 python -X utf8 occupancy/yolo/viewer.py                    # interface no navegador, depois do count_room.py
 ```
 
 Os pesos (`yolo26m-pose.pt`) baixam sozinhos na primeira execução, para `occupancy/yolo/weights/`. A calibração fica em `calibration.json`, que só tem matrizes e vai para o repositório.
 
-Saída em `results/yolo/`: `room_counts.csv` com uma linha por execução, `<run>/counts.csv` por vista, e imagens anotadas. As imagens mostram pessoas e ficam fora do git.
+Saída em `results/yolo/`: `room_counts.csv` com uma linha por execução e, em cada `<run>/`, `detections.csv` (o [formato comum](../../docs/formats.md#detecções) a todos os métodos), `cost.json`, `counts.csv` por vista e imagens anotadas. As imagens mostram pessoas e ficam fora do git.
+
+A deduplicação entre vistas fica em [`occupancy/dedup.py`](../dedup.py), comum aos três experimentos; `count_room.py` só a chama. Rode a detecção com o Python do `.venv/` (`.venv/Scripts/python`), onde estão `torch` e `ultralytics`.
 
 - `room_COUNT_X.jpg`: verde é contado nesta vista, cinza é contado em outra.
 - `COUNT_X.jpg`: verde é sentado, vermelho é em pé, caixa fina é quem só os blocos ampliados acharam.
@@ -68,9 +70,11 @@ a cada execução
 
 ## Resultados (2026-11-04)
 
+> Em 2026-11-22 a deduplicação passou a seguir as escolhas de dona até uma só (veja [pipeline.md](../../docs/pipeline.md#3-deduplicação-pronta-comum-a-todos-os-métodos)). Os ciclos de 22/10 passaram a 137, 136, 143 e 152 pessoas; a soma das vistas, com a versão atual do `ultralytics`, a 198, 204, 210 e 211. Depois, com o primeiro gabarito, a detecção ganhou o filtro de rosto, os blocos 3×3 nas vistas amplas e outros ajustes, e os totais passaram a 120, 129, 124 e 115 contra 121, 129, 124 e 125 no gabarito ([yolo-results.md](../../docs/yolo-results.md)). As tabelas abaixo são as de 04/11.
+
 Relatório completo, com método, verificação e limitações: [docs/yolo-results.md](../../docs/yolo-results.md).
 
-Oito execuções em `docs/imgs/`: quatro de 1º de outubro, com a sala quase vazia (uma delas só com três vistas), e quatro de 22 de outubro, entre 19h43 e 20h32, durante uma reunião. **Não há gabarito ainda**: os números medem coerência, não acerto.
+Oito execuções em `snapshots/`: quatro de 1º de outubro, com a sala quase vazia (uma delas só com três vistas), e quatro de 22 de outubro, entre 19h43 e 20h32, durante uma reunião. **Não há gabarito ainda**: os números medem coerência, não acerto.
 
 | Execução | Pessoas na sala | Sentadas | Em pé | Soma das 12 vistas | Vista mais cheia | Prioridade invertida |
 |---|---|---|---|---|---|---|

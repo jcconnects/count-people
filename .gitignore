@@ -10,5 +10,5 @@ docs/imgs/
 results/**/*.jpg
 occupancy/yolo/weights/
 
-# Python virtual environments
+# Local virtual environment (torch, ultralytics, transformers)
 .venv/

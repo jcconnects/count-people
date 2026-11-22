@@ -61,7 +61,7 @@ A deduplicação (`dedup.py`) e o avaliador (`evaluate.py`) leem só esse arquiv
 
 **Unidade:** uma pessoa com ID, com um ponto na cabeça em cada vista em que aparece. Cada pessoa pode receber as marcas `em-pe` e `duvida`.
 
-**Ferramenta:** `evaluation/annotate.py`, um servidor local só com a biblioteca padrão do Python, escutando apenas em 127.0.0.1. Nenhuma imagem sai da máquina.
+**Ferramenta:** `evaluation/annotator/` (Vite + React + FastAPI), rodando na máquina de cada anotador e escutando apenas em 127.0.0.1. Nenhuma imagem sai da máquina.
 
 - Clique marca a cabeça; arrastar move; zoom e pan na imagem.
 - **Fantasmas:** cada pessoa já marcada em outra vista aparece projetada (pela homografia) na vista atual, como um círculo vazado. Clicar no fantasma liga o ponto à mesma pessoa.
@@ -122,10 +122,7 @@ A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabel
 
 ## Situação em 22/11/2026
 
-O trabalho está em duas branches, que ainda precisam ser juntadas na `main`:
-
-- `entrega/yolo-vs-multimodal`: este plano, o rotulador (`evaluation/annotator/`) e o gabarito (`evaluation/groundtruth/`).
-- `feat/v2-dedup-gabarito`: o código dos experimentos e da avaliação: `occupancy/dedup.py`, `evaluation/evaluate.py`, `evaluation/splits.json`, a trilha YOLO ajustada e `occupancy/multimodal/`. Tem também um segundo rotulador (`evaluation/annotate.py`), que fica redundante com o desta branch.
+A `feat/v2-dedup-gabarito` (dedup, avaliador, YOLO ajustado e `occupancy/multimodal/`) foi juntada na `entrega/yolo-vs-multimodal`, que agora tem tudo: plano, rotulador (`evaluation/annotator/`), gabarito e experimentos. O segundo rotulador (`evaluation/annotate.py`) saiu. Falta levar a branch para a `main`.
 
 **Primeiros resultados (YOLO, contra o gabarito):**
 
@@ -171,7 +168,8 @@ O trabalho está em duas branches, que ainda precisam ser juntadas na `main`:
 
 **Entrega**
 
-- [ ] Juntar as duas branches na `main` e escolher um dos dois rotuladores e uma versão do `docs/formats.md`
+- [x] Juntar as duas branches e ficar com um rotulador (`evaluation/annotator/`) e uma versão do `docs/formats.md`
+- [ ] Levar a `entrega/yolo-vs-multimodal` para a `main`
 - [ ] Tabela final nos ciclos de teste com os três métodos, erro por vista, casos de falha e custo
 - [ ] Demonstração no `viewer.py`
 - [ ] Texto e apresentação, com imagens anonimizadas

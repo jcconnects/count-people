@@ -11,7 +11,7 @@ const TEXT = {
   serverTitle: "Não consegui falar com o servidor",
   serverBody: "Confira se o viewer.py ainda está rodando no terminal.",
   serverCode: "python -X utf8 occupancy/yolo/viewer.py",
-  imageMissing: "Imagem não encontrada em docs/imgs/",
+  imageMissing: "Imagem não encontrada em snapshots/",
   people: "Pessoas na sala",
   seated: "Sentadas",
   standing: "Em pé",

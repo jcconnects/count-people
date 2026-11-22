@@ -1,6 +1,6 @@
 # Plano de Trabalho — Contador de Pessoas no Auditório (v2, enxuto)
 
-Atualizado em 22/11/2026 · Francisco
+Atualizado em 22/11/2026 · Francisco e Leonardo
 
 Substitui a v1 de 13/11/2026, que deduplicava pelo mapa de assentos. A v2 deduplica por pessoa, com as homografias entre vistas que já estão implementadas em `occupancy/yolo/`, e põe o gabarito no caminho crítico.
 
@@ -120,31 +120,61 @@ A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabel
 - **Concordância humana (se houver segundo anotador):** F1 dos pontos entre os dois anotadores nas vistas refeitas do ciclo 19h43. É o piso de erro razoável.
 - **Custo:** segundos por ciclo e VRAM de pico.
 
+## Situação em 22/11/2026
+
+O trabalho está em duas branches, que ainda precisam ser juntadas na `main`:
+
+- `entrega/yolo-vs-multimodal`: este plano, o rotulador (`evaluation/annotator/`) e o gabarito (`evaluation/groundtruth/`).
+- `feat/v2-dedup-gabarito`: o código dos experimentos e da avaliação: `occupancy/dedup.py`, `evaluation/evaluate.py`, `evaluation/splits.json`, a trilha YOLO ajustada e `occupancy/multimodal/`. Tem também um segundo rotulador (`evaluation/annotate.py`), que fica redundante com o desta branch.
+
+**Primeiros resultados (YOLO, contra o gabarito):**
+
+| Ciclo | Uso | Gabarito | YOLO antes do ajuste | YOLO ajustado | YOLO + Qwen (antes do ajuste) |
+| --- | --- | --- | --- | --- | --- |
+| 22/10 19h43 | Desenvolvimento | 121 (leo) | 137 | 120 | 142 |
+| 22/10 20h01 | Desenvolvimento | 129 (francisco) | 136 | 129 | 148 |
+| 22/10 20h27 | Teste | 124 (leo) | 142 | 124 | 147 |
+| 22/10 20h32 | Teste | 125 (francisco) | 152 | 115 | 163 |
+
+- Nos ciclos de teste, o erro absoluto médio do YOLO caiu de 22,5 para 5,0 pessoas. Os erros de contagem (pessoas não contadas, contadas duas vezes ou inventadas) caíram de 94 para 53; parte dos que sobram se cancela no total.
+- Os falsos positivos do YOLO eram caixas repetidas e pedaços de gente cortados pela borda, sobretudo nos close-ups `B`, `F`, `G` e `H`. Os ajustes, escolhidos só nos ciclos de desenvolvimento, estão em `docs/yolo-results.md`: exigir um ponto de rosto, descartar meia pessoa cortada por bloco, blocos 3×3 nas vistas amplas e não juntar caixas sobrepostas com cabeças diferentes.
+- YOLO + Qwen piorou: o Qwen3-VL-4B aprova quase todo recorte (P(sim) ≈ 1), porque os falsos positivos são de fato partes de gente. Ainda não foi refeito com o YOLO ajustado.
+- Qwen3-VL-4B em 4 bits, na RTX 3060 de 6 GB: 3,2 GB de VRAM, coordenadas na grade 0–1000 conferidas em imagem sintética (18 de 18), 0,5 s por recorte sim/não e ~40 s por bloco de grounding.
+
 ## O que precisa ser feito
 
 **Gabarito**
 
-- [ ] Ferramenta de gabarito (`evaluation/annotate.py`)
-- [ ] Rotular os ciclos da tabela de gabarito, do zero
+- [x] Ferramenta de gabarito (`evaluation/annotator/`, local, só em 127.0.0.1)
+- [x] Rotular os 4 ciclos de 22/10, do zero: 19h43 e 20h27 por leo, 20h01 e 20h32 por francisco
+- [x] Rotular os 4 ciclos de 01/10, pelos dois anotadores (concordância humana)
+- [ ] Combinar o critério entre os anotadores: em 01/10 um marcou 3 pessoas e o outro 1 em dois ciclos, e só um marcou gente em pé. Decidir se entram a mesa do fundo, quem está em pé e quem está cortado pela borda
+- [ ] Marcar quem está em pé (`E`) nos ciclos de desenvolvimento: hoje nenhum tem gente em pé marcada, e o YOLO perde 22 pessoas às 20h32, o ciclo com 28 em pé
+- [ ] Segundo anotador em algumas vistas do 19h43, para medir o erro humano na reunião
 
 **Infraestrutura comum**
 
-- [ ] Separar a detecção da deduplicação: `detections.csv` + `dedup.py`
-- [ ] Avaliador (`evaluation/evaluate.py`) com as métricas abaixo
+- [x] Separar a detecção da deduplicação: `detections.csv` + `dedup.py`
+- [x] Corrigir a deduplicação: quando duas vistas apontavam uma para a outra como dona, ninguém contava a pessoa
+- [x] Avaliador (`evaluation/evaluate.py`) com as métricas acima, e divisão dos ciclos em `evaluation/splits.json`
 
 **Experimentos**
 
-- [ ] YOLO: gerar `detections.csv` a partir do `count_people.py` e avaliar (com a soma ingênua como referência)
-- [ ] Rodar o Qwen3-VL-4B em 4 bits na GPU e medir VRAM e tempo por bloco
-- [ ] Multimodal: grounding em blocos, saída em pontos no `detections.csv`
-- [ ] YOLO + multimodal: verificação dos recortes do YOLO pelo Qwen3-VL-4B
+- [x] YOLO: gerar `detections.csv` a partir do `count_people.py` e avaliar, com a soma ingênua como referência
+- [x] YOLO: ajustar nos ciclos de desenvolvimento e conferir nos de teste
+- [x] Rodar o Qwen3-VL-4B em 4 bits na GPU e medir VRAM e tempo (`occupancy/multimodal/bench.py`)
+- [x] YOLO + multimodal: primeira rodada, com o YOLO antes do ajuste
+- [ ] YOLO + multimodal: refazer com o YOLO ajustado (`verify.py`, ~10 min)
+- [ ] Multimodal: grounding em blocos (`ground.py`). Está escrito, mas não rodou: ~50 min por ciclo, ~6–7 h para os 8. Testar antes num ciclo de desenvolvimento, e tentar acelerar a geração
+- [ ] Guardar no repositório os scripts que afinaram o YOLO a partir das detecções salvas, para o ajuste ser reproduzível
 
 **Entrega**
 
-- [ ] Tabela final nos ciclos de teste, erro por vista, casos de falha e custo
+- [ ] Juntar as duas branches na `main` e escolher um dos dois rotuladores e uma versão do `docs/formats.md`
+- [ ] Tabela final nos ciclos de teste com os três métodos, erro por vista, casos de falha e custo
 - [ ] Demonstração no `viewer.py`
 - [ ] Texto e apresentação, com imagens anonimizadas
-- [ ] Atualizar README e `docs/` do repositório para a v2 (`formats.md`, `pipeline.md`, `team.md`): sai o mapa de assentos, entra o gabarito por pessoa
+- [x] Atualizar README e `docs/` do repositório para a v2 (`formats.md`, `pipeline.md`, `team.md`): sai o mapa de assentos, entra o gabarito por pessoa. Feito na `feat/v2-dedup-gabarito`
 
 ## Decisões e riscos
 
@@ -162,7 +192,8 @@ A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabel
 | Uma única reunião (4 ciclos correlacionados): MAE fraco estatisticamente | Ênfase nas métricas por imagem (centenas de pessoas). Capturar mais uma reunião se possível. |
 | Pessoas invisíveis em todas as vistas ficam fora do gabarito também | Declarar o gabarito como "pessoas visíveis". Numa próxima captura, contar as pessoas na porta para ter o total real. |
 | Gabarito enviesado a favor de um método | Rotular do zero, sem detecções de nenhum método na tela |
-| Qwen3-VL-4B lento ou impreciso em 6 GB | Limitar a resolução por bloco (`max_pixels`). No experimento YOLO + multimodal, o VLM vê só recortes pequenos, o que é barato. Se o grounding falhar no fundo da sala, isso é um resultado do experimento multimodal, não um bloqueio. |
+| Qwen3-VL-4B lento ou impreciso em 6 GB | Limitar a resolução por bloco (`max_pixels`). No experimento YOLO + multimodal, o VLM vê só recortes pequenos, o que é barato. Se o grounding falhar no fundo da sala, isso é um resultado do experimento multimodal, não um bloqueio. Medido: a verificação é rápida (0,5 s por recorte), o grounding é lento (~40 s por bloco). |
+| Ajustar olhando para o teste | Parâmetros escolhidos só em 19h43 e 20h01; 20h27 e 20h32 rodados uma vez por versão. O erro das 20h32 (gente em pé) só deve ser atacado com gente em pé marcada nos ciclos de desenvolvimento. |
 | Erro de casamento em fileiras densas nas vistas amplas | Medido pela métrica de deduplicação (0, 1, 2+ vezes) |
 | Calibração presa aos presets | Recalibrar se alguém salvar de novo um preset `COUNT_` |
 | LGPD | Imagens só locais. Figuras da apresentação com rostos borrados ou sobre a sala vazia. Conferir se o rotulador de assentos no claude.ai recebeu imagens com pessoas. |

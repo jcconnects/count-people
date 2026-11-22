@@ -1,0 +1,46 @@
+{
+ "format": 1,
+ "run": "20261001_192304",
+ "annotator": "leo",
+ "image_size": [
+  1920,
+  1080
+ ],
+ "views_done": [],
+ "people": [
+  {
+   "id": 1,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 666.0,
+     "y": 289.8
+    }
+   }
+  },
+  {
+   "id": 2,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 757.4,
+     "y": 263.5
+    }
+   }
+  },
+  {
+   "id": 3,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 892.7,
+     "y": 272.3
+    }
+   }
+  }
+ ],
+ "updated_at": "2026-11-22T17:41:34+00:00"
+}

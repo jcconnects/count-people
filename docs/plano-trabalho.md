@@ -148,7 +148,8 @@ O trabalho está em duas branches, que ainda precisam ser juntadas na `main`:
 - [x] Ferramenta de gabarito (`evaluation/annotator/`, local, só em 127.0.0.1)
 - [x] Rotular os 4 ciclos de 22/10, do zero: 19h43 e 20h27 por leo, 20h01 e 20h32 por francisco
 - [x] Rotular os 4 ciclos de 01/10, pelos dois anotadores (concordância humana)
-- [ ] Combinar o critério entre os anotadores: em 01/10 um marcou 3 pessoas e o outro 1 em dois ciclos, e só um marcou gente em pé. Decidir se entram a mesa do fundo, quem está em pé e quem está cortado pela borda
+- [x] Combinar o critério entre os anotadores: conta toda pessoa que aparece, sentada ou em pé, inclusive na mesa do fundo e cortada pela borda, desde que a cabeça esteja visível. Quem se levanta ou anda enquanto a câmera se move continua sendo uma pessoa só
+- [ ] Revisar 01/10 18h23 e 18h55 com esse critério (francisco marcou 3, leo marcou 1)
 - [ ] Marcar quem está em pé (`E`) nos ciclos de desenvolvimento: hoje nenhum tem gente em pé marcada, e o YOLO perde 22 pessoas às 20h32, o ciclo com 28 em pé
 - [ ] Segundo anotador em algumas vistas do 19h43, para medir o erro humano na reunião
 

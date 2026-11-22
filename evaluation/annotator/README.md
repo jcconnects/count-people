@@ -30,7 +30,8 @@ python evaluation/annotator/backend/app.py                                 # abr
 Regras:
 
 - O ponto vai no centro da cabeça. De costas, também.
-- Marque só quem dá para ver na imagem. Quem não aparece em nenhuma vista fica fora do gabarito.
+- Marque toda pessoa que aparece, sentada ou em pé, inclusive na mesa do fundo e cortada pela borda, desde que a cabeça esteja visível. Quem não aparece em nenhuma vista fica fora do gabarito.
+- As vistas são capturadas em momentos diferentes, então alguém pode se levantar ou andar entre uma e outra. Nesse caso o fantasma não vai estar sobre a pessoa. Se você reconhecer a pessoa, junte os pontos com Alt+clique para ela não ser contada duas vezes.
 - Rotule do zero, sem olhar as saídas do YOLO ou do modelo multimodal, para o gabarito não favorecer nenhum dos métodos.
 - Confira as ligações: com a pessoa selecionada, as vistas em que ela aparece ganham um ponto amarelo na lista, e os fantasmas dela ganham uma mira.
 

@@ -1,0 +1,3572 @@
+{
+ "run": "20261022_200144",
+ "captured_at": "2026-10-22T20:01:44",
+ "image_size": [
+  1920,
+  1080
+ ],
+ "totals": {
+  "run": "20261022_200144",
+  "views": 12,
+  "people": 136,
+  "seated": 133,
+  "standing": 3,
+  "detections_all_views": 204,
+  "busiest_single_view": 32,
+  "people_reverse_priority": 134,
+  "counted_in_COUNT_A": 6,
+  "counted_in_COUNT_B": 7,
+  "counted_in_COUNT_C": 7,
+  "counted_in_COUNT_D": 3,
+  "counted_in_COUNT_E": 11,
+  "counted_in_COUNT_F": 5,
+  "counted_in_COUNT_G": 6,
+  "counted_in_COUNT_H": 5,
+  "counted_in_COUNT_I": 23,
+  "counted_in_COUNT_J": 26,
+  "counted_in_COUNT_K": 10,
+  "counted_in_COUNT_L": 27
+ },
+ "views": [
+  {
+   "view": "COUNT_A",
+   "zoom": 1.0,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      1716.8,
+      647.2,
+      1913.6,
+      926.6
+     ],
+     "confidence": 0.92,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 1
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      1478.9,
+      782.9,
+      1756.7,
+      1075.8
+     ],
+     "confidence": 0.91,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 13
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      736.0,
+      884.1,
+      979.1,
+      1078.3
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 9
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      1260.0,
+      869.1,
+      1532.7,
+      1080.0
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 0
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      1473.0,
+      681.1,
+      1695.8,
+      918.3
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 2
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      1301.0,
+      607.5,
+      1493.1,
+      792.5
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 14
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      743.2,
+      269.6,
+      816.4,
+      341.4
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 6
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      1732.9,
+      374.5,
+      1856.2,
+      579.9
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 6
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      676.6,
+      578.4,
+      848.7,
+      778.4
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 12
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      627.1,
+      269.7,
+      705.3,
+      344.7
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 9
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      522.0,
+      514.8,
+      649.9,
+      705.6
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 10
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      331.1,
+      584.2,
+      563.7,
+      746.8
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 11
+     }
+    },
+    {
+     "id": 12,
+     "box": [
+      903.0,
+      670.1,
+      1123.7,
+      897.3
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 1
+     }
+    },
+    {
+     "id": 13,
+     "box": [
+      1453.5,
+      536.5,
+      1615.4,
+      716.1
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 8
+     }
+    },
+    {
+     "id": 14,
+     "box": [
+      1038.2,
+      528.8,
+      1163.6,
+      711.7
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 10
+     }
+    },
+    {
+     "id": 15,
+     "box": [
+      1434.8,
+      460.7,
+      1556.8,
+      583.0
+     ],
+     "confidence": 0.81,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 19
+     }
+    },
+    {
+     "id": 16,
+     "box": [
+      0.2,
+      730.5,
+      111.1,
+      964.9
+     ],
+     "confidence": 0.79,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 16
+     }
+    },
+    {
+     "id": 17,
+     "box": [
+      1156.1,
+      401.0,
+      1241.8,
+      509.6
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 15
+     }
+    },
+    {
+     "id": 18,
+     "box": [
+      1531.9,
+      439.8,
+      1638.2,
+      556.3
+     ],
+     "confidence": 0.75,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 26
+     }
+    },
+    {
+     "id": 19,
+     "box": [
+      1585.9,
+      384.4,
+      1675.5,
+      543.6
+     ],
+     "confidence": 0.74,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 17
+     }
+    },
+    {
+     "id": 20,
+     "box": [
+      1242.1,
+      417.6,
+      1339.4,
+      494.0
+     ],
+     "confidence": 0.72,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 20
+     }
+    },
+    {
+     "id": 21,
+     "box": [
+      1532.8,
+      394.1,
+      1600.1,
+      490.5
+     ],
+     "confidence": 0.59,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 31
+     }
+    },
+    {
+     "id": 22,
+     "box": [
+      1054.8,
+      387.2,
+      1154.5,
+      486.4
+     ],
+     "confidence": 0.59,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 22
+     }
+    },
+    {
+     "id": 23,
+     "box": [
+      119.0,
+      399.3,
+      179.6,
+      492.1
+     ],
+     "confidence": 0.47,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 23
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_B",
+   "zoom": 0.975,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      1036.2,
+      668.9,
+      1563.2,
+      1074.3
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      152.2,
+      145.7,
+      465.9,
+      652.5
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      519.6,
+      52.3,
+      829.3,
+      403.2
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      1153.5,
+      335.8,
+      1544.1,
+      816.5
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      1601.5,
+      622.9,
+      1919.1,
+      1075.1
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      636.9,
+      116.8,
+      942.0,
+      488.7
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 5
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      1771.0,
+      250.0,
+      1919.5,
+      712.0
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 9
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      1062.9,
+      1.4,
+      1280.6,
+      156.4
+     ],
+     "confidence": 0.8,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 7
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      278.3,
+      920.5,
+      534.8,
+      1076.9
+     ],
+     "confidence": 0.58,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 0
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      1865.0,
+      0.2,
+      1919.8,
+      100.3
+     ],
+     "confidence": 0.42,
+     "seated": true,
+     "from_tile": true,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 12
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      1581.9,
+      1.7,
+      1761.1,
+      38.1
+     ],
+     "confidence": 0.4,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 11
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_C",
+   "zoom": 1.234,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      1351.3,
+      778.2,
+      1855.1,
+      1074.6
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      787.4,
+      178.3,
+      1303.1,
+      686.4
+     ],
+     "confidence": 0.82,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      33.3,
+      121.1,
+      404.2,
+      497.5
+     ],
+     "confidence": 0.75,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      890.2,
+      69.3,
+      1333.7,
+      380.7
+     ],
+     "confidence": 0.67,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      336.1,
+      0.0,
+      680.2,
+      219.5
+     ],
+     "confidence": 0.53,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      1243.6,
+      0.3,
+      1371.8,
+      227.0
+     ],
+     "confidence": 0.49,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 5
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      1084.4,
+      1.0,
+      1371.4,
+      222.8
+     ],
+     "confidence": 0.48,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_C",
+      "id": 6
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_D",
+   "zoom": 1.377,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      927.8,
+      138.0,
+      1152.1,
+      354.5
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      385.9,
+      11.6,
+      606.4,
+      200.4
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 3
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      171.5,
+      34.9,
+      361.1,
+      203.8
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 10
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      359.2,
+      171.8,
+      639.0,
+      435.3
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 2
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      1404.0,
+      125.9,
+      1630.8,
+      316.4
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_D",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      689.1,
+      168.7,
+      907.0,
+      363.6
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 7
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      52.7,
+      207.1,
+      351.5,
+      468.1
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 4
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      621.6,
+      355.4,
+      1037.8,
+      701.5
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 5
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      1648.8,
+      58.6,
+      1838.0,
+      297.2
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_D",
+      "id": 8
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      1020.4,
+      364.2,
+      1359.2,
+      670.0
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 1
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      0.6,
+      40.6,
+      145.6,
+      235.7
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_D",
+      "id": 10
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      354.6,
+      854.9,
+      753.7,
+      1074.8
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 1
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_E",
+   "zoom": 1.39,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      1340.2,
+      133.9,
+      1562.3,
+      336.9
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      1367.2,
+      391.4,
+      1724.2,
+      671.7
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      759.3,
+      84.8,
+      1034.5,
+      340.5
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      812.7,
+      1.8,
+      1027.5,
+      128.9
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      468.3,
+      94.5,
+      753.9,
+      323.9
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      992.6,
+      334.6,
+      1395.6,
+      650.1
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 5
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      637.3,
+      726.0,
+      1027.1,
+      1073.6
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 1
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      1082.7,
+      132.6,
+      1303.8,
+      323.8
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 7
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      374.3,
+      1.7,
+      583.4,
+      105.7
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 8
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      101.1,
+      354.0,
+      415.6,
+      626.6
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 9
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      607.5,
+      1.2,
+      788.4,
+      111.2
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 10
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      2.0,
+      720.7,
+      257.2,
+      1074.1
+     ],
+     "confidence": 0.71,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 11
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_F",
+   "zoom": 1.473,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      3.5,
+      0.0,
+      384.6,
+      263.2
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      764.3,
+      4.5,
+      1150.5,
+      349.3
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      1026.8,
+      538.7,
+      1680.1,
+      1067.9
+     ],
+     "confidence": 0.69,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      0.4,
+      538.4,
+      139.2,
+      1017.9
+     ],
+     "confidence": 0.64,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      0.0,
+      13.4,
+      491.3,
+      583.0
+     ],
+     "confidence": 0.56,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_F",
+      "id": 4
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_G",
+   "zoom": 1.07,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      1711.4,
+      36.3,
+      1919.4,
+      575.1
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_G",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      1279.8,
+      22.9,
+      1784.8,
+      1023.3
+     ],
+     "confidence": 0.86,
+     "seated": false,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_G",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      0.8,
+      14.2,
+      374.3,
+      618.7
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_G",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      886.2,
+      188.9,
+      1262.8,
+      574.5
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_G",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      753.1,
+      164.1,
+      1382.7,
+      1070.0
+     ],
+     "confidence": 0.76,
+     "seated": false,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_G",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      610.7,
+      502.6,
+      1037.0,
+      1039.0
+     ],
+     "confidence": 0.68,
+     "seated": false,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_G",
+      "id": 5
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_H",
+   "zoom": 1.108,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      1085.2,
+      0.0,
+      1514.0,
+      446.3
+     ],
+     "confidence": 0.91,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 3
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      363.7,
+      17.4,
+      764.2,
+      516.4
+     ],
+     "confidence": 0.89,
+     "seated": false,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 7
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      4.3,
+      376.6,
+      412.2,
+      1070.7
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_H",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      1650.7,
+      314.1,
+      1919.5,
+      945.7
+     ],
+     "confidence": 0.77,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_H",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      0.2,
+      52.0,
+      99.1,
+      412.7
+     ],
+     "confidence": 0.74,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_H",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      167.0,
+      2.2,
+      435.8,
+      124.5
+     ],
+     "confidence": 0.67,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_B",
+      "id": 4
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      1440.6,
+      504.6,
+      1918.4,
+      931.6
+     ],
+     "confidence": 0.57,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_H",
+      "id": 6
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      985.2,
+      985.6,
+      1206.4,
+      1076.2
+     ],
+     "confidence": 0.36,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_H",
+      "id": 7
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_I",
+   "zoom": 1.172,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      698.5,
+      535.2,
+      1048.7,
+      1065.9
+     ],
+     "confidence": 0.93,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      334.9,
+      369.3,
+      560.9,
+      583.0
+     ],
+     "confidence": 0.91,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      914.9,
+      322.9,
+      1036.8,
+      570.7
+     ],
+     "confidence": 0.91,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      1071.6,
+      835.8,
+      1412.1,
+      1077.9
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      1132.1,
+      297.8,
+      1311.0,
+      545.8
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 1
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      1273.4,
+      521.0,
+      1526.6,
+      989.0
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 0
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      1126.7,
+      19.0,
+      1235.4,
+      240.5
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 6
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      361.7,
+      854.4,
+      727.8,
+      1078.2
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 7
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      865.0,
+      189.9,
+      1026.1,
+      368.6
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 8
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      168.8,
+      586.0,
+      441.7,
+      1022.0
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 9
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      446.4,
+      214.4,
+      577.6,
+      396.8
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 10
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      1541.1,
+      206.2,
+      1695.8,
+      540.0
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 9
+     }
+    },
+    {
+     "id": 12,
+     "box": [
+      74.1,
+      307.7,
+      262.7,
+      506.3
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 12
+     }
+    },
+    {
+     "id": 13,
+     "box": [
+      918.0,
+      430.2,
+      1180.7,
+      739.6
+     ],
+     "confidence": 0.81,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 13
+     }
+    },
+    {
+     "id": 14,
+     "box": [
+      730.8,
+      263.4,
+      906.0,
+      450.0
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 14
+     }
+    },
+    {
+     "id": 15,
+     "box": [
+      554.0,
+      77.8,
+      641.8,
+      193.1
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 15
+     }
+    },
+    {
+     "id": 16,
+     "box": [
+      1797.2,
+      185.8,
+      1917.8,
+      388.2
+     ],
+     "confidence": 0.77,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 15
+     }
+    },
+    {
+     "id": 17,
+     "box": [
+      982.1,
+      33.1,
+      1101.2,
+      208.6
+     ],
+     "confidence": 0.77,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 17
+     }
+    },
+    {
+     "id": 18,
+     "box": [
+      1668.8,
+      211.7,
+      1823.4,
+      437.2
+     ],
+     "confidence": 0.75,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 17
+     }
+    },
+    {
+     "id": 19,
+     "box": [
+      840.5,
+      114.8,
+      956.7,
+      266.1
+     ],
+     "confidence": 0.74,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 19
+     }
+    },
+    {
+     "id": 20,
+     "box": [
+      642.8,
+      79.8,
+      739.7,
+      167.2
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 20
+     }
+    },
+    {
+     "id": 21,
+     "box": [
+      69.2,
+      0.2,
+      145.5,
+      47.7
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": true,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 6
+     }
+    },
+    {
+     "id": 22,
+     "box": [
+      449.0,
+      67.8,
+      549.5,
+      181.8
+     ],
+     "confidence": 0.72,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 22
+     }
+    },
+    {
+     "id": 23,
+     "box": [
+      1777.2,
+      127.7,
+      1862.5,
+      267.9
+     ],
+     "confidence": 0.68,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 23
+     }
+    },
+    {
+     "id": 24,
+     "box": [
+      1876.7,
+      365.3,
+      1919.6,
+      841.2
+     ],
+     "confidence": 0.66,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 4
+     }
+    },
+    {
+     "id": 25,
+     "box": [
+      1316.0,
+      7.9,
+      1405.9,
+      111.7
+     ],
+     "confidence": 0.65,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 20
+     }
+    },
+    {
+     "id": 26,
+     "box": [
+      935.3,
+      93.6,
+      1024.8,
+      198.4
+     ],
+     "confidence": 0.63,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 26
+     }
+    },
+    {
+     "id": 27,
+     "box": [
+      329.9,
+      499.3,
+      560.5,
+      651.5
+     ],
+     "confidence": 0.56,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 27
+     }
+    },
+    {
+     "id": 28,
+     "box": [
+      1685.1,
+      20.7,
+      1768.1,
+      106.2
+     ],
+     "confidence": 0.54,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 28
+     }
+    },
+    {
+     "id": 29,
+     "box": [
+      1890.8,
+      143.1,
+      1920.0,
+      254.6
+     ],
+     "confidence": 0.53,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 29
+     }
+    },
+    {
+     "id": 30,
+     "box": [
+      0.2,
+      267.8,
+      37.1,
+      422.8
+     ],
+     "confidence": 0.44,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 30
+     }
+    },
+    {
+     "id": 31,
+     "box": [
+      924.5,
+      53.6,
+      985.9,
+      161.2
+     ],
+     "confidence": 0.4,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 31
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_J",
+   "zoom": 1.243,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      191.6,
+      713.8,
+      517.3,
+      1079.7
+     ],
+     "confidence": 0.91,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      0.7,
+      515.7,
+      211.5,
+      799.0
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      1629.7,
+      744.6,
+      1892.8,
+      1078.0
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 0
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      986.0,
+      552.5,
+      1286.0,
+      1070.9
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      752.9,
+      432.6,
+      1010.2,
+      895.3
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      1615.8,
+      365.7,
+      1771.3,
+      562.4
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 5
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      400.6,
+      498.9,
+      568.7,
+      682.2
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 6
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      1477.1,
+      290.2,
+      1606.4,
+      468.1
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 7
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      986.2,
+      322.8,
+      1136.9,
+      514.0
+     ],
+     "confidence": 0.82,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 8
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      395.7,
+      369.3,
+      566.1,
+      580.9
+     ],
+     "confidence": 0.8,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 9
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      1029.9,
+      249.0,
+      1157.0,
+      402.9
+     ],
+     "confidence": 0.79,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 10
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      1018.3,
+      196.2,
+      1081.8,
+      308.6
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 11
+     }
+    },
+    {
+     "id": 12,
+     "box": [
+      1560.4,
+      258.6,
+      1659.2,
+      395.1
+     ],
+     "confidence": 0.76,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 12
+     }
+    },
+    {
+     "id": 13,
+     "box": [
+      852.3,
+      283.3,
+      984.5,
+      431.3
+     ],
+     "confidence": 0.75,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 13
+     }
+    },
+    {
+     "id": 14,
+     "box": [
+      1676.2,
+      317.7,
+      1822.6,
+      501.4
+     ],
+     "confidence": 0.75,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 14
+     }
+    },
+    {
+     "id": 15,
+     "box": [
+      638.0,
+      307.8,
+      758.3,
+      491.2
+     ],
+     "confidence": 0.74,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 15
+     }
+    },
+    {
+     "id": 16,
+     "box": [
+      0.2,
+      241.1,
+      57.6,
+      470.1
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_I",
+      "id": 6
+     }
+    },
+    {
+     "id": 17,
+     "box": [
+      523.9,
+      353.9,
+      675.6,
+      567.5
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 17
+     }
+    },
+    {
+     "id": 18,
+     "box": [
+      1801.2,
+      286.4,
+      1916.9,
+      446.7
+     ],
+     "confidence": 0.72,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 8
+     }
+    },
+    {
+     "id": 19,
+     "box": [
+      1802.8,
+      635.4,
+      1919.4,
+      1068.0
+     ],
+     "confidence": 0.72,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 5
+     }
+    },
+    {
+     "id": 20,
+     "box": [
+      132.1,
+      205.0,
+      229.8,
+      315.3
+     ],
+     "confidence": 0.71,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 20
+     }
+    },
+    {
+     "id": 21,
+     "box": [
+      737.2,
+      287.4,
+      841.5,
+      442.6
+     ],
+     "confidence": 0.7,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 21
+     }
+    },
+    {
+     "id": 22,
+     "box": [
+      741.1,
+      368.8,
+      846.5,
+      551.3
+     ],
+     "confidence": 0.7,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 22
+     }
+    },
+    {
+     "id": 23,
+     "box": [
+      603.3,
+      264.4,
+      675.3,
+      395.5
+     ],
+     "confidence": 0.62,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 23
+     }
+    },
+    {
+     "id": 24,
+     "box": [
+      1410.7,
+      600.7,
+      1664.9,
+      912.9
+     ],
+     "confidence": 0.61,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 24
+     }
+    },
+    {
+     "id": 25,
+     "box": [
+      984.6,
+      175.1,
+      1038.0,
+      281.3
+     ],
+     "confidence": 0.61,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 25
+     }
+    },
+    {
+     "id": 26,
+     "box": [
+      0.0,
+      672.4,
+      113.0,
+      1019.7
+     ],
+     "confidence": 0.53,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 26
+     }
+    },
+    {
+     "id": 27,
+     "box": [
+      903.8,
+      184.5,
+      970.7,
+      251.4
+     ],
+     "confidence": 0.51,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 27
+     }
+    },
+    {
+     "id": 28,
+     "box": [
+      840.1,
+      211.5,
+      934.5,
+      309.1
+     ],
+     "confidence": 0.48,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 28
+     }
+    },
+    {
+     "id": 29,
+     "box": [
+      702.4,
+      254.8,
+      767.5,
+      369.5
+     ],
+     "confidence": 0.48,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_J",
+      "id": 29
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_K",
+   "zoom": 1.42,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      59.4,
+      532.1,
+      503.4,
+      1071.8
+     ],
+     "confidence": 0.91,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      873.9,
+      46.7,
+      1037.0,
+      279.4
+     ],
+     "confidence": 0.9,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 6
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      949.1,
+      269.6,
+      1318.7,
+      662.6
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 7
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      1472.8,
+      463.2,
+      1907.5,
+      970.9
+     ],
+     "confidence": 0.88,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 0
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      885.4,
+      48.0,
+      1141.1,
+      350.8
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 6
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      184.5,
+      372.0,
+      506.1,
+      581.0
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 5
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      1431.4,
+      167.1,
+      1645.0,
+      421.5
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 2
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      1698.8,
+      403.6,
+      1893.2,
+      583.0
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 3
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      65.6,
+      63.8,
+      193.3,
+      221.1
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 8
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      406.9,
+      90.2,
+      614.5,
+      333.2
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 9
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      1672.7,
+      175.9,
+      1773.3,
+      322.0
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 5
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      1496.3,
+      74.5,
+      1615.1,
+      228.6
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 11
+     }
+    },
+    {
+     "id": 12,
+     "box": [
+      1607.2,
+      133.4,
+      1702.5,
+      275.2
+     ],
+     "confidence": 0.82,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 4
+     }
+    },
+    {
+     "id": 13,
+     "box": [
+      1600.8,
+      328.8,
+      1747.1,
+      533.3
+     ],
+     "confidence": 0.81,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 1
+     }
+    },
+    {
+     "id": 14,
+     "box": [
+      1264.7,
+      270.2,
+      1398.6,
+      513.2
+     ],
+     "confidence": 0.8,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 17
+     }
+    },
+    {
+     "id": 15,
+     "box": [
+      185.5,
+      112.5,
+      353.7,
+      322.2
+     ],
+     "confidence": 0.8,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 15
+     }
+    },
+    {
+     "id": 16,
+     "box": [
+      1370.3,
+      497.8,
+      1496.4,
+      667.6
+     ],
+     "confidence": 0.79,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 10
+     }
+    },
+    {
+     "id": 17,
+     "box": [
+      1370.9,
+      386.2,
+      1503.3,
+      582.4
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 13
+     }
+    },
+    {
+     "id": 18,
+     "box": [
+      1740.6,
+      226.6,
+      1876.0,
+      388.1
+     ],
+     "confidence": 0.76,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 16
+     }
+    },
+    {
+     "id": 19,
+     "box": [
+      1389.8,
+      136.0,
+      1467.8,
+      267.6
+     ],
+     "confidence": 0.76,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 19
+     }
+    },
+    {
+     "id": 20,
+     "box": [
+      1334.7,
+      102.0,
+      1412.7,
+      227.1
+     ],
+     "confidence": 0.74,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 14
+     }
+    },
+    {
+     "id": 21,
+     "box": [
+      1102.3,
+      76.2,
+      1163.4,
+      198.0
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 25
+     }
+    },
+    {
+     "id": 22,
+     "box": [
+      1242.2,
+      227.3,
+      1329.0,
+      374.7
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 22
+     }
+    },
+    {
+     "id": 23,
+     "box": [
+      559.9,
+      399.6,
+      988.7,
+      855.9
+     ],
+     "confidence": 0.73,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 23
+     }
+    },
+    {
+     "id": 24,
+     "box": [
+      1311.5,
+      71.8,
+      1386.5,
+      179.4
+     ],
+     "confidence": 0.66,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 20
+     }
+    },
+    {
+     "id": 25,
+     "box": [
+      1.0,
+      112.7,
+      125.0,
+      292.1
+     ],
+     "confidence": 0.64,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 25
+     }
+    },
+    {
+     "id": 26,
+     "box": [
+      1132.1,
+      103.3,
+      1260.6,
+      335.8
+     ],
+     "confidence": 0.61,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 25
+     }
+    },
+    {
+     "id": 27,
+     "box": [
+      603.0,
+      210.9,
+      882.9,
+      545.5
+     ],
+     "confidence": 0.6,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 27
+     }
+    },
+    {
+     "id": 28,
+     "box": [
+      255.9,
+      68.5,
+      368.5,
+      216.7
+     ],
+     "confidence": 0.57,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 28
+     }
+    },
+    {
+     "id": 29,
+     "box": [
+      658.1,
+      75.2,
+      901.2,
+      323.9
+     ],
+     "confidence": 0.56,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_K",
+      "id": 29
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_L",
+   "zoom": 1.43,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      786.3,
+      431.6,
+      1220.0,
+      868.7
+     ],
+     "confidence": 0.89,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      883.0,
+      276.6,
+      1004.1,
+      482.1
+     ],
+     "confidence": 0.87,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 1
+     }
+    },
+    {
+     "id": 2,
+     "box": [
+      686.2,
+      156.6,
+      910.1,
+      385.7
+     ],
+     "confidence": 0.85,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 2
+     }
+    },
+    {
+     "id": 3,
+     "box": [
+      975.4,
+      346.8,
+      1271.9,
+      581.5
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 3
+     }
+    },
+    {
+     "id": 4,
+     "box": [
+      849.7,
+      104.3,
+      928.8,
+      236.8
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 4
+     }
+    },
+    {
+     "id": 5,
+     "box": [
+      916.0,
+      137.2,
+      998.5,
+      273.0
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 5
+     }
+    },
+    {
+     "id": 6,
+     "box": [
+      84.4,
+      98.3,
+      397.3,
+      390.6
+     ],
+     "confidence": 0.84,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 6
+     }
+    },
+    {
+     "id": 7,
+     "box": [
+      206.9,
+      318.4,
+      625.2,
+      660.4
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 7
+     }
+    },
+    {
+     "id": 8,
+     "box": [
+      1301.6,
+      195.6,
+      1450.6,
+      368.5
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 8
+     }
+    },
+    {
+     "id": 9,
+     "box": [
+      1.4,
+      498.1,
+      155.5,
+      632.4
+     ],
+     "confidence": 0.82,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 9
+     }
+    },
+    {
+     "id": 10,
+     "box": [
+      665.5,
+      498.5,
+      795.2,
+      646.0
+     ],
+     "confidence": 0.82,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 10
+     }
+    },
+    {
+     "id": 11,
+     "box": [
+      734.0,
+      55.7,
+      853.8,
+      198.2
+     ],
+     "confidence": 0.81,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 11
+     }
+    },
+    {
+     "id": 12,
+     "box": [
+      1491.2,
+      295.7,
+      1708.0,
+      495.1
+     ],
+     "confidence": 0.8,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 12
+     }
+    },
+    {
+     "id": 13,
+     "box": [
+      661.2,
+      369.1,
+      798.3,
+      642.5
+     ],
+     "confidence": 0.79,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 13
+     }
+    },
+    {
+     "id": 14,
+     "box": [
+      577.0,
+      102.3,
+      654.3,
+      221.4
+     ],
+     "confidence": 0.79,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 14
+     }
+    },
+    {
+     "id": 15,
+     "box": [
+      1390.7,
+      363.9,
+      1682.5,
+      769.6
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 15
+     }
+    },
+    {
+     "id": 16,
+     "box": [
+      987.0,
+      169.8,
+      1105.4,
+      319.9
+     ],
+     "confidence": 0.78,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 16
+     }
+    },
+    {
+     "id": 17,
+     "box": [
+      538.4,
+      275.8,
+      674.2,
+      505.1
+     ],
+     "confidence": 0.76,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 17
+     }
+    },
+    {
+     "id": 18,
+     "box": [
+      1181.2,
+      165.2,
+      1297.4,
+      290.5
+     ],
+     "confidence": 0.75,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 18
+     }
+    },
+    {
+     "id": 19,
+     "box": [
+      638.6,
+      132.6,
+      708.9,
+      260.2
+     ],
+     "confidence": 0.72,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 19
+     }
+    },
+    {
+     "id": 20,
+     "box": [
+      554.1,
+      74.4,
+      618.2,
+      187.6
+     ],
+     "confidence": 0.67,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 20
+     }
+    },
+    {
+     "id": 21,
+     "box": [
+      0.1,
+      524.1,
+      356.9,
+      976.0
+     ],
+     "confidence": 0.66,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 21
+     }
+    },
+    {
+     "id": 22,
+     "box": [
+      508.2,
+      238.6,
+      585.1,
+      388.7
+     ],
+     "confidence": 0.65,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 22
+     }
+    },
+    {
+     "id": 23,
+     "box": [
+      0.5,
+      153.4,
+      156.4,
+      391.0
+     ],
+     "confidence": 0.58,
+     "seated": true,
+     "from_tile": true,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 23
+     }
+    },
+    {
+     "id": 24,
+     "box": [
+      1733.0,
+      878.9,
+      1919.7,
+      1077.5
+     ],
+     "confidence": 0.58,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 24
+     }
+    },
+    {
+     "id": 25,
+     "box": [
+      367.4,
+      119.8,
+      521.0,
+      350.0
+     ],
+     "confidence": 0.46,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 25
+     }
+    },
+    {
+     "id": 26,
+     "box": [
+      0.8,
+      378.4,
+      156.1,
+      579.7
+     ],
+     "confidence": 0.44,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_L",
+      "id": 26
+     }
+    }
+   ]
+  }
+ ]
+}

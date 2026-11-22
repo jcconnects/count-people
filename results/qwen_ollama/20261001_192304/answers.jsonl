@@ -1,0 +1,18 @@
+{"view": "COUNT_A", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_A", "tile": [604, 0, 711, 583], "answer": "[{\"point_2d\": [90, 492], \"label\": \"person\"}, {\"point_2d\": [217, 456], \"label\": \"person\"}, {\"point_2d\": [398, 461], \"label\": \"person\"}, {\"point_2d\": [117, 828], \"label\": \"person\"}]", "points": 4}
+{"view": "COUNT_A", "tile": [1209, 0, 711, 583], "answer": "There are none.", "points": 0}
+{"view": "COUNT_A", "tile": [0, 497, 711, 583], "answer": "There are none.", "points": 0}
+{"view": "COUNT_A", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_A", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [0, 0, 711, 583], "answer": "There are none.", "points": 0}
+{"view": "COUNT_B", "tile": [604, 0, 711, 583], "answer": "There are no people in the image.", "points": 0}
+{"view": "COUNT_B", "tile": [1209, 0, 711, 583], "answer": "There are no people in the image.", "points": 0}
+{"view": "COUNT_B", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [604, 0, 711, 583], "answer": "There are no people in the image.", "points": 0}
+{"view": "COUNT_C", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [0, 497, 711, 583], "answer": "There are no people in the image.", "points": 0}
+{"view": "COUNT_C", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}

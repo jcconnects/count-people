@@ -1,0 +1,3 @@
+run,annotator,views_reviewed,complete,groundtruth_people,groundtruth_uncertain,predicted,naive_sum,error,relative_error,naive_error,counted_0,counted_1,counted_2plus,counted_false_positives,seconds,vram_peak_mb,model
+20261022_202745,leo,12,1,124,0,125,193,1,0.008,69,10,112,2,9,212.6,,qwen3.8:27b
+20261022_203225,francisco,12,1,125,0,115,172,-10,-0.08,47,20,100,5,4,203.5,,qwen3.8:27b

@@ -1,0 +1,72 @@
+{"view": "COUNT_A", "tile": [0, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [938, 501], \"label\": \"head of person\"}\n]\n```", "points": 1}
+{"view": "COUNT_A", "tile": [604, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [103, 496], \"label\": \"head of every person in this image, including people who are partly hidden, seen from behind, or small in the background.\"}\n]\n```", "points": 1}
+{"view": "COUNT_A", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_A", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_A", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_A", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_B", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_C", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_D", "tile": [0, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [645, 108], \"label\": \"head of every person in this image, including people who are partly hidden, seen from behind, or small in the background.\"},\n\t{\"point_2d\": [37, 159], \"label\": \"head of every person in this image, including people who are partly hidden, seen from behind, or small in the background.\"}\n]\n```", "points": 2}
+{"view": "COUNT_D", "tile": [604, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [981, 305], \"label\": \"head of every person in this image, including people who are partly hidden, seen from behind, or small in the background.\"}\n]\n```", "points": 1}
+{"view": "COUNT_D", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_D", "tile": [0, 497, 711, 583], "answer": "There are none.", "points": 0}
+{"view": "COUNT_D", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_D", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_E", "tile": [0, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [684, 10], \"label\": \"head of every person in this image\"}\n]\n```", "points": 1}
+{"view": "COUNT_E", "tile": [604, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [419, 30], \"label\": \"head of every person in this image\"}\n]\n```", "points": 1}
+{"view": "COUNT_E", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_E", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_E", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_E", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_F", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_F", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_F", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_F", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_F", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_F", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_G", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_G", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_G", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_G", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_G", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_G", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_H", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_H", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_H", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_H", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_H", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_H", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_I", "tile": [0, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [31, 40], \"label\": \"head of every person in this image\"}\n]\n```", "points": 1}
+{"view": "COUNT_I", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_I", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_I", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_I", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_I", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_J", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_J", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_J", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_J", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_J", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_J", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_K", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_K", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_K", "tile": [1209, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_K", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_K", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_K", "tile": [1209, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_L", "tile": [0, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_L", "tile": [604, 0, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_L", "tile": [1209, 0, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [731, 804], \"label\": \"head of every person in this image, including people who are partly hidden, seen from behind, or small in the background.\"}\n]\n```", "points": 1}
+{"view": "COUNT_L", "tile": [0, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_L", "tile": [604, 497, 711, 583], "answer": "[]", "points": 0}
+{"view": "COUNT_L", "tile": [1209, 497, 711, 583], "answer": "```json\n[\n\t{\"point_2d\": [758, 10], \"label\": \"head of every person in this image\"}\n]\n```", "points": 1}

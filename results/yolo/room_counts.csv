@@ -1,0 +1,9 @@
+run,views,people,seated,standing,detections_all_views,busiest_single_view,people_reverse_priority,counted_in_COUNT_A,counted_in_COUNT_B,counted_in_COUNT_C,counted_in_COUNT_D,counted_in_COUNT_E,counted_in_COUNT_F,counted_in_COUNT_G,counted_in_COUNT_H,counted_in_COUNT_I,counted_in_COUNT_J,counted_in_COUNT_K,counted_in_COUNT_L
+20261001_182342,12,2,1,1,2,1,2,1,0,0,0,0,0,0,0,0,0,0,1
+20261001_185532,12,5,5,0,5,2,5,1,0,0,2,1,0,0,0,0,1,0,0
+20261001_190706,12,1,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0
+20261001_192304,3,3,3,0,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0
+20261022_194351,12,120,116,4,182,32,119,6,4,6,3,11,2,3,4,18,30,8,25
+20261022_200144,12,128,125,3,194,35,127,6,5,7,3,11,3,2,3,19,32,12,25
+20261022_202745,12,124,121,3,190,37,127,6,5,4,3,10,3,2,3,18,34,9,27
+20261022_203225,12,113,96,17,169,28,118,8,4,7,3,8,2,2,4,16,24,7,28

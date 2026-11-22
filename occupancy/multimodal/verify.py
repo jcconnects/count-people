@@ -14,7 +14,10 @@ Usage:
     .venv/Scripts/python -X utf8 occupancy/multimodal/verify.py snapshots/20261022_194351
     python -X utf8 occupancy/multimodal/verify.py --rethreshold 0.7                # no GPU needed
 
-Output: results/yolo_qwen/<run>/detections.csv, candidates.csv and cost.json. No images are written.
+With OLLAMA_URL in .env, Qwen runs on the university's Ollama server; YOLO still runs here.
+
+Output: results/yolo_qwen/<run>/ (results/yolo_qwen_ollama/<run>/ on the server): detections.csv,
+candidates.csv and cost.json. No images are written.
 """
 import argparse
 import csv
@@ -29,7 +32,7 @@ from dedup import DETECTIONS_FILE, Detection, write_detections  # noqa: E402
 
 REPO_ROOT = HERE.parents[1]
 DEFAULT_IMAGES_ROOT = REPO_ROOT / "snapshots"
-DEFAULT_OUTPUT_ROOT = REPO_ROOT / "results" / "yolo_qwen"
+RESULTS_ROOT = REPO_ROOT / "results"
 CANDIDATES_FILE = "candidates.csv"
 VIEWS = [f"COUNT_{letter}" for letter in "ABCDEFGHIJKL"]
 
@@ -83,12 +86,15 @@ def run_models(runs, out_root, threshold):
     import cv2
     import torch
     from count_people import DEFAULT_MODEL, count_view, to_detection
-    from qwen import Qwen
+    from qwen import is_remote, load_model
     from ultralytics import YOLO
 
-    yolo, qwen = YOLO(str(DEFAULT_MODEL)), Qwen()
+    yolo, qwen = YOLO(str(DEFAULT_MODEL)), load_model()
+    out_root = out_root or RESULTS_ROOT / ("yolo_qwen_ollama" if is_remote(qwen) else "yolo_qwen")
+    gpu = torch.cuda.is_available()
     for run_dir in runs:
-        torch.cuda.reset_peak_memory_stats()
+        if gpu:
+            torch.cuda.reset_peak_memory_stats()
         started = time.perf_counter()
         rows = []
         for view in VIEWS:
@@ -104,29 +110,30 @@ def run_models(runs, out_root, threshold):
         out = out_root / run_dir.name
         write_candidates(out / CANDIDATES_FILE, rows)
         kept = apply_threshold(out / CANDIDATES_FILE, threshold)
-        cost = {"seconds": round(time.perf_counter() - started, 1),
-                "vram_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20)}
+        cost = {"seconds": round(time.perf_counter() - started, 1),  # VRAM here: YOLO, plus Qwen when local
+                "vram_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20) if gpu else None,
+                "model": qwen.model_name}
         (out / "cost.json").write_text(json.dumps(cost), encoding="utf-8")
         print(f"{run_dir.name}: {len(rows)} candidates, {kept} kept at P(yes) >= {threshold}, "
               f"{cost['seconds']} s, {cost['vram_peak_mb']} MB VRAM")
+    print(f"Next: python -X utf8 occupancy/dedup.py {out_root}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="YOLO proposes, Qwen3-VL verifies each crop.")
     parser.add_argument("runs", nargs="*", type=Path, help=f"run folders (default: all in {DEFAULT_IMAGES_ROOT})")
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT_ROOT)
+    parser.add_argument("--out", type=Path, help="default: results/yolo_qwen, or results/yolo_qwen_ollama on the server")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     parser.add_argument("--rethreshold", type=float, metavar="P",
                         help="rewrite detections.csv from the saved candidates at this threshold (no GPU)")
     args = parser.parse_args()
 
     if args.rethreshold is not None:
-        for path in sorted(args.out.glob(f"*/{CANDIDATES_FILE}")):
+        for path in sorted((args.out or RESULTS_ROOT / "yolo_qwen").glob(f"*/{CANDIDATES_FILE}")):
             print(f"{path.parent.name}: {apply_threshold(path, args.rethreshold)} kept at P(yes) >= {args.rethreshold}")
         return
     runs = args.runs or sorted(p for p in DEFAULT_IMAGES_ROOT.glob("*") if p.is_dir())
     run_models(runs, args.out, args.threshold)
-    print("Next: python -X utf8 occupancy/dedup.py results/yolo_qwen")
 
 
 if __name__ == "__main__":

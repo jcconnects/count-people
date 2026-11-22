@@ -12,3 +12,6 @@ occupancy/yolo/weights/
 
 # Local virtual environment (torch, ultralytics, transformers)
 .venv/
+
+# Private settings (Ollama server address)
+.env

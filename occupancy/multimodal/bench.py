@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check Qwen3-VL-4B on this GPU before any real run, with synthetic images only.
+"""Check the Qwen model (local GPU, or the Ollama server with OLLAMA_URL) before any real run,
+with synthetic images only.
 
 1. Coordinates: draws red discs at known spots on a tile-sized image and asks the model to point at
    them. The answers must land on the discs once read on the COORDINATE_SCALE grid of qwen.py.
@@ -13,12 +14,11 @@ import sys
 import time
 from pathlib import Path
 
-import torch
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from qwen import COORDINATE_SCALE, Qwen, parse_points  # noqa: E402
+from qwen import COORDINATE_SCALE, load_model, parse_points  # noqa: E402
 
 TILE_SIZE = (730, 620)   # the grounding tiles of ground.py
 DISCS = 6
@@ -41,11 +41,9 @@ def synthetic_tile(seed):
 
 
 def main():
-    torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
-    qwen = Qwen()
-    print(f"model loaded in {time.perf_counter() - started:.0f} s, "
-          f"{torch.cuda.max_memory_allocated() / 2**20:.0f} MB VRAM")
+    qwen = load_model()
+    print(f"model loaded in {time.perf_counter() - started:.0f} s, {qwen.vram_peak_mb()} MB VRAM")
 
     prompt = 'Point to the center of every red circle. Answer only with JSON: [{"point_2d": [x, y], "label": "circle"}].'
     errors, timings = [], []
@@ -72,7 +70,7 @@ def main():
     started = time.perf_counter()
     p = qwen.probability_yes(crop, "Is there a red circle in this picture? Answer yes or no.")
     print(f"yes/no crop: P(yes) = {p:.2f}, {time.perf_counter() - started:.2f} s")
-    print(f"peak VRAM: {torch.cuda.max_memory_allocated() / 2**20:.0f} MB")
+    print(f"peak VRAM: {qwen.vram_peak_mb()} MB")
 
 
 if __name__ == "__main__":

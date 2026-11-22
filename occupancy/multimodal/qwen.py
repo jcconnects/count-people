@@ -1,14 +1,14 @@
 """Qwen3-VL-4B-Instruct in 4 bits on the local GPU, shared by the multimodal experiments.
 
-Everything runs on this machine: no image goes to an external API (LGPD). The weights (~3 GB in
-4 bits, ~8 GB downloaded) come from Hugging Face on first use, into the usual Hugging Face cache.
+Runs on this machine, or on the university's Ollama server when OLLAMA_URL is set (load_model and
+ollama_client.py). No image goes to an external API (LGPD). The local weights (~3 GB in 4 bits,
+~8 GB downloaded) come from Hugging Face on first use, into the usual Hugging Face cache.
 """
 import json
+import os
 import re
 
-import torch
 from PIL import Image
-from transformers import AutoProcessor, BitsAndBytesConfig, Qwen3VLForConditionalGeneration
 
 MODEL_ID = "Qwen/Qwen3-VL-4B-Instruct"
 # Qwen3-VL answers coordinates on a 0-1000 grid relative to the image it saw, whatever its size.
@@ -19,8 +19,29 @@ COORDINATE_SCALE = 1000
 MAX_SIDE_PX = 1024
 
 
+def load_model():
+    """The Ollama server when OLLAMA_URL is set (environment or .env), otherwise the local GPU."""
+    from ollama_client import DEFAULT_MODEL, Ollama, load_env
+    load_env()
+    if os.environ.get("OLLAMA_URL"):
+        model = Ollama(os.environ["OLLAMA_URL"], os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL),
+                       os.environ.get("OLLAMA_API_KEY"))
+        print(f"model: {model.model_name} on the Ollama server")
+        return model
+    print(f"model: {MODEL_ID} on the local GPU")
+    return Qwen()
+
+
+def is_remote(model):
+    return not isinstance(model, Qwen)
+
+
 class Qwen:
     def __init__(self, model_id=MODEL_ID):
+        import torch
+        from transformers import AutoProcessor, BitsAndBytesConfig, Qwen3VLForConditionalGeneration
+        self.torch = torch
+        self.model_name = model_id
         quantization = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                           bnb_4bit_compute_dtype=torch.bfloat16)
         self.processor = AutoProcessor.from_pretrained(model_id)
@@ -39,22 +60,29 @@ class Qwen:
                                                     return_dict=True, return_tensors="pt")
         return inputs.to(self.model.device)
 
-    @torch.inference_mode()
     def ask(self, image, prompt, max_new_tokens=1024):
         """The model's text answer about one image (greedy, so runs are repeatable)."""
-        inputs = self._inputs(image, prompt)
-        output = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        with self.torch.inference_mode():
+            inputs = self._inputs(image, prompt)
+            output = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
         answer = output[0, inputs["input_ids"].shape[1]:]
         return self.processor.decode(answer, skip_special_tokens=True).strip()
 
-    @torch.inference_mode()
     def probability_yes(self, image, prompt):
         """P(yes) from the first answer token, normalised over the yes and no tokens."""
-        inputs = self._inputs(image, prompt)
-        logits = self.model(**inputs).logits[0, -1].float()
+        torch = self.torch
+        with torch.inference_mode():
+            inputs = self._inputs(image, prompt)
+            logits = self.model(**inputs).logits[0, -1].float()
         yes = torch.logsumexp(logits[self.yes_ids], dim=0)
         no = torch.logsumexp(logits[self.no_ids], dim=0)
         return torch.sigmoid(yes - no).item()
+
+    def reset_vram(self):
+        self.torch.cuda.reset_peak_memory_stats()
+
+    def vram_peak_mb(self):
+        return round(self.torch.cuda.max_memory_allocated() / 2**20)
 
 
 def fit(image):

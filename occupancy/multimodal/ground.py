@@ -10,8 +10,10 @@ Usage:
     .venv/Scripts/python -X utf8 occupancy/multimodal/ground.py                     # every run in snapshots/
     .venv/Scripts/python -X utf8 occupancy/multimodal/ground.py snapshots/20261022_194351
 
-Output: results/qwen/<run>/detections.csv, cost.json and answers.jsonl (the raw answers, to debug
-the parsing). No images are written.
+With OLLAMA_URL in .env the model runs on the university's Ollama server instead (no torch needed).
+
+Output: results/qwen/<run>/ (results/qwen_ollama/<run>/ on the server): detections.csv, cost.json
+and answers.jsonl (the raw answers, to debug the parsing). No images are written.
 """
 import argparse
 import json
@@ -20,16 +22,15 @@ import time
 from pathlib import Path
 
 import cv2
-import torch
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from dedup import DETECTIONS_FILE, Detection, write_detections  # noqa: E402
-from qwen import COORDINATE_SCALE, Qwen, parse_points  # noqa: E402
+from qwen import COORDINATE_SCALE, is_remote, load_model, parse_points  # noqa: E402
 
 REPO_ROOT = HERE.parents[1]
 DEFAULT_IMAGES_ROOT = REPO_ROOT / "snapshots"
-DEFAULT_OUTPUT_ROOT = REPO_ROOT / "results" / "qwen"
+RESULTS_ROOT = REPO_ROOT / "results"
 VIEWS = [f"COUNT_{letter}" for letter in "ABCDEFGHIJKL"]
 
 TILE_GRID = (3, 2)       # columns, rows: 1920x1080 becomes six ~730x620 tiles, each seen near full size
@@ -81,13 +82,14 @@ def ground_view(qwen, image, log):
 def main():
     parser = argparse.ArgumentParser(description="Qwen3-VL grounding: one point per head.")
     parser.add_argument("runs", nargs="*", type=Path, help=f"run folders (default: all in {DEFAULT_IMAGES_ROOT})")
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT_ROOT)
+    parser.add_argument("--out", type=Path, help="default: results/qwen, or results/qwen_ollama on the server")
     args = parser.parse_args()
     runs = args.runs or sorted(p for p in DEFAULT_IMAGES_ROOT.glob("*") if p.is_dir())
 
-    qwen = Qwen()
+    qwen = load_model()
+    out_root = args.out or RESULTS_ROOT / ("qwen_ollama" if is_remote(qwen) else "qwen")
     for run_dir in runs:
-        torch.cuda.reset_peak_memory_stats()
+        qwen.reset_vram()
         started = time.perf_counter()
         detections, log = {}, []
         for view in VIEWS:
@@ -97,16 +99,16 @@ def main():
             view_log = []
             detections[view] = [Detection(view, point) for point in ground_view(qwen, image, view_log)]
             log += [{"view": view, **entry} for entry in view_log]
-        out = args.out / run_dir.name
+        out = out_root / run_dir.name
         write_detections(out / DETECTIONS_FILE, detections)
-        cost = {"seconds": round(time.perf_counter() - started, 1),
-                "vram_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20)}
+        cost = {"seconds": round(time.perf_counter() - started, 1), "vram_peak_mb": qwen.vram_peak_mb(),
+                "model": qwen.model_name}
         (out / "cost.json").write_text(json.dumps(cost), encoding="utf-8")
         (out / "answers.jsonl").write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in log),
                                            encoding="utf-8")
         print(f"{run_dir.name}: {sum(map(len, detections.values()))} points in {len(detections)} views, "
               f"{cost['seconds']} s, {cost['vram_peak_mb']} MB VRAM")
-    print("Next: python -X utf8 occupancy/dedup.py results/qwen")
+    print(f"Next: python -X utf8 occupancy/dedup.py {out_root}")
 
 
 if __name__ == "__main__":

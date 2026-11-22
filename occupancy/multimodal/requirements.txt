@@ -4,3 +4,4 @@ accelerate
 bitsandbytes
 pillow
 opencv-python
+requests

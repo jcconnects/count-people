@@ -1,18 +1,23 @@
 # count-people
 
-Conta quantas pessoas estão sentadas num auditório durante reuniões, a partir de snapshots da câmera PTZ da sala. Visão geral e situação: `README.md`. Detalhes das etapas: `docs/pipeline.md`. Formatos entre as etapas: `docs/formats.md`. Papéis e fluxo de trabalho da equipe: `docs/team.md`. Referência da câmera: `docs/camera.md`.
+Conta quantas pessoas estão num auditório durante reuniões, sentadas ou em pé, a partir de snapshots da câmera PTZ da sala. Visão geral e situação: `README.md`. Detalhes das etapas: `docs/pipeline.md`. Formatos entre as etapas: `docs/formats.md`. Papéis e fluxo de trabalho da equipe: `docs/team.md`. Referência da câmera: `docs/camera.md`.
 
 ## Pipeline
 
-1. Captura: `capture_presets.py`. Pronta.
-2. Mapa de cadeiras: uma região por cadeira numa imagem do auditório vazio, em cada vista. Não iniciada.
-3. Ocupação: para cada região de cadeira, decidir se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno. As duas rodam localmente, na GPU da equipe. Em andamento: contagem da sala em `occupancy/yolo/` (`calibrate_views.py` uma vez, depois `count_room.py`; `viewer.py` abre a interface local). A visão computacional clássica foi abandonada em 2026-10-09; os motivos estão em `docs/pipeline.md`.
+Plano v2 (2026-11-22): `12 imagens ─► detecção ─► detections.csv ─► deduplicação ─► total`.
 
-Todas as etapas usam as mesmas 12 vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Um preset volta sempre ao mesmo enquadramento, e é isso que permite desenhar o mapa de cadeiras uma vez por vista.
+1. Captura: `capture_presets.py`. Pronta.
+2. Detecção, três experimentos que só trocam esta etapa: YOLO (`occupancy/yolo/`, rodando), Qwen3-VL-4B por grounding (`occupancy/multimodal/ground.py`) e YOLO + Qwen3-VL-4B verificando recortes (`occupancy/multimodal/verify.py`). Todos escrevem `results/<método>/<run>/detections.csv` e rodam localmente, na GPU da equipe (6 GB).
+3. Deduplicação: `occupancy/dedup.py`, comum a todos, com as homografias entre vistas de `occupancy/yolo/calibration.json`. Pronta.
+4. Avaliação: `evaluation/evaluate.py` contra o gabarito por pessoa (`evaluation/annotate.py`). Falta rotular.
+
+O mapa de cadeiras saiu do plano em 2026-11-22 e a visão computacional clássica em 2026-10-09; os motivos estão em `docs/pipeline.md`. Todas as etapas usam as mesmas 12 vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Um preset volta sempre ao mesmo enquadramento, e é isso que permite calibrar as homografias uma vez.
+
+Os pacotes de GPU (`torch` com CUDA, `ultralytics`, `transformers`, `bitsandbytes`) ficam em `.venv/`; rode a detecção com `.venv/Scripts/python`. Deduplicação, avaliador e ferramenta de gabarito usam só a biblioteca padrão.
 
 ## Equipe
 
-Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B mapa de cadeiras, C trilha YOLO, D trilha multimodal. As tarefas são issues no GitHub, com uma label por papel e um milestone por fase. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
+Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B gabarito, C trilha YOLO, D trilha multimodal. As tarefas são issues no GitHub, com uma label por papel e um milestone por fase. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
 
 ## A câmera é compartilhada
 
@@ -38,11 +43,11 @@ python3 capture_presets.py [COUNT_A ...] [--recalls N] [--min-wait S] [--max-wai
 
 ## Convenções
 
-- `capture_presets.py` usa só a biblioteca padrão, para rodar em qualquer máquina na rede do auditório. Mantenha assim.
+- `capture_presets.py`, `occupancy/dedup.py` e `evaluation/` usam só a biblioteca padrão, para rodar em qualquer máquina. Mantenha assim.
 - As credenciais vêm de `CAMERA_USER` e `CAMERA_PASSWORD` (padrão `admin` / `admin`). Não fixe outras no código.
 - A documentação é em português. Identificadores (pastas, arquivos, campos, comandos) ficam em inglês.
 - Quando uma mudança afeta o que a documentação descreve (presets, situação das etapas, comportamento da câmera, formatos), atualize `README.md` e `docs/` na mesma mudança.
 
 ## Dados
 
-Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. Nenhuma imagem de reunião vai para API externa: os modelos das duas trilhas rodam na GPU da equipe. Isso inclui abrir as fotos ou as imagens anotadas em `results/` numa conversa com IA; confira resultados pelos CSVs. Para testar a interface (`viewer.py`) com prints, use imagens sintéticas no lugar das reais. O `viewer.py` escuta só em `127.0.0.1`; não troque para `0.0.0.0`. `docs/imgs/` guarda capturas reais e está no `.gitignore`. As referências vazias em `references/` podem ser commitadas depois de conferir que ninguém aparece nelas.
+Snapshots de reunião mostram pessoas identificáveis, o que é dado pessoal pela LGPD. Nunca commite imagens que mostrem pessoas; `snapshots/` está no `.gitignore`. Nenhuma imagem de reunião vai para API externa: os modelos rodam na GPU da equipe. Isso inclui abrir as fotos ou as imagens anotadas em `results/` numa conversa com IA; confira resultados pelos CSVs. Para testar as interfaces (`viewer.py`, `annotate.py`) com prints, use imagens sintéticas no lugar das reais. As duas escutam só em `127.0.0.1`; não troque para `0.0.0.0`. O gabarito (`evaluation/groundtruth/`) e os `detections.csv` têm só coordenadas e podem ser commitados. `docs/imgs/` guarda capturas reais e está no `.gitignore`.

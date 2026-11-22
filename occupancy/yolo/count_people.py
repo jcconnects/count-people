@@ -5,11 +5,13 @@ Needs no chair map: it finds people, tells seated from standing by their body ke
 writes one CSV row per view plus an annotated copy of each image for a human to check.
 
 Usage:
-    python occupancy/yolo/count_people.py                      # every run folder under docs/imgs/
-    python occupancy/yolo/count_people.py docs/imgs/20261022_194351
+    python occupancy/yolo/count_people.py                      # every run folder under snapshots/
+    python occupancy/yolo/count_people.py snapshots/20261022_194351
     python occupancy/yolo/count_people.py --no-tiles           # one pass per image, for comparison
 
-Output: results/yolo/<run>/counts.csv and results/yolo/<run>/COUNT_X.jpg (annotated, git-ignored).
+Output: results/yolo/<run>/counts.csv, results/yolo/<run>/detections.csv (the format every method
+writes, read by occupancy/dedup.py and evaluation/evaluate.py) and results/yolo/<run>/COUNT_X.jpg
+(annotated, git-ignored).
 """
 import argparse
 import csv
@@ -23,8 +25,11 @@ import torch
 from torchvision.ops import nms
 from ultralytics import YOLO
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # occupancy/, for dedup.py
+from dedup import DETECTIONS_FILE, Detection, write_detections  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_IMAGES_ROOT = REPO_ROOT / "docs" / "imgs"
+DEFAULT_IMAGES_ROOT = REPO_ROOT / "snapshots"  # where capture_presets.py writes
 DEFAULT_OUTPUT_ROOT = REPO_ROOT / "results" / "yolo"
 DEFAULT_MODEL = Path(__file__).resolve().parent / "weights" / "yolo26m-pose.pt"  # downloaded on first run
 
@@ -67,9 +72,9 @@ def tiles_of(width, height):
             yield x, y, tile_width, tile_height
 
 
-def detect(model, image, offset=(0, 0), from_tile=False):
+def detect(model, image, offset=(0, 0), from_tile=False, min_confidence=MIN_PERSON_CONFIDENCE):
     """Run the pose model on one image (or tile) and return people in full-image coordinates."""
-    result = model.predict(image, imgsz=INFERENCE_SIZE_PX, conf=MIN_PERSON_CONFIDENCE,
+    result = model.predict(image, imgsz=INFERENCE_SIZE_PX, conf=min_confidence,
                            classes=[0], verbose=False)[0]
     if result.boxes is None or len(result.boxes) == 0:
         return []
@@ -116,14 +121,18 @@ def is_seated(keypoints):
     return True
 
 
-def count_view(model, image, use_tiles):
-    """All people in one camera view, each marked seated or standing."""
-    full_pass = detect(model, image)
+def count_view(model, image, use_tiles, min_confidence=MIN_PERSON_CONFIDENCE):
+    """All people in one camera view, each marked seated or standing.
+
+    min_confidence is lowered by the YOLO + multimodal experiment, where the VLM filters the extra guesses.
+    """
+    full_pass = detect(model, image, min_confidence=min_confidence)
     people = list(full_pass)
     if use_tiles:
         height, width = image.shape[:2]
         for x, y, w, h in tiles_of(width, height):
-            people += detect(model, image[y:y + h, x:x + w], offset=(x, y), from_tile=True)
+            people += detect(model, image[y:y + h, x:x + w], offset=(x, y), from_tile=True,
+                             min_confidence=min_confidence)
     people = merge_duplicates(people)
     for person in people:
         person.seated = is_seated(person.keypoints)
@@ -133,6 +142,22 @@ def count_view(model, image, use_tiles):
             fraction_inside(person.box, seen.box) >= 0.5 or fraction_inside(seen.box, person.box) >= 0.5
             for seen in full_pass)
     return people
+
+
+def anchor(person):
+    """One body point that is the same 3D spot in every view: between the shoulders, else upper chest."""
+    keypoints = person.keypoints
+    if min(keypoints[s, 2] for s in SHOULDERS) >= MIN_KEYPOINT_CONFIDENCE:
+        return keypoints[list(SHOULDERS), :2].mean(axis=0)
+    x1, y1, x2, y2 = person.box
+    return np.array([(x1 + x2) / 2, y1 + 0.25 * (y2 - y1)])
+
+
+def to_detection(view, person):
+    """The person as a row of detections.csv, the format shared by every method."""
+    point = anchor(person)
+    return Detection(view, (float(point[0]), float(point[1])), person.confidence,
+                     tuple(float(value) for value in person.box))
 
 
 def draw(image, people):
@@ -156,13 +181,14 @@ def count_run(model, run_dir, output_root, use_tiles):
     output_dir = output_root / run_dir.name
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    rows = []
+    rows, detections = [], {}
     for path in images:
         image = cv2.imread(str(path))
         if image is None:
             print(f"{path}: unreadable image, skipped", file=sys.stderr)
             continue
         people = count_view(model, image, use_tiles)
+        detections[path.stem] = [to_detection(path.stem, person) for person in people]
         cv2.imwrite(str(output_dir / path.name), draw(image, people))
         heights = [p.box[3] - p.box[1] for p in people]
         rows.append({
@@ -175,6 +201,7 @@ def count_run(model, run_dir, output_root, use_tiles):
             "mean_confidence": round(float(np.mean([p.confidence for p in people])), 2) if people else "",
         })
 
+    write_detections(output_dir / DETECTIONS_FILE, detections)
     with open(output_dir / "counts.csv", "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
@@ -191,7 +218,8 @@ def print_summary(run_name, rows):
               f"{row['only_found_by_tiles']:>5} {row['smallest_person_px']:>6}")
     seated = [row["seated"] for row in rows]
     # At least as many as the busiest single view; at most every view added up (overlaps counted twice).
-    print(f"  seated in the room: at least {max(seated)}, at most {sum(seated)} (needs the chair map to pin down)")
+    print(f"  seated in the room: at least {max(seated)}, at most {sum(seated)} "
+          f"(occupancy/dedup.py counts each person once)")
 
 
 def main():

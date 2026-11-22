@@ -2,6 +2,8 @@
 
 Relatório de 2026-11-04. Código e instruções de uso: [`occupancy/yolo/`](../occupancy/yolo/README.md).
 
+> **Atualização de 2026-11-22.** A deduplicação saiu para `occupancy/dedup.py` e passou a seguir as escolhas de dona até uma só. Antes, perto da margem de 40 px, duas vistas podiam apontar uma para a outra e ninguém contava a pessoa. Com isso e a versão atual do `ultralytics`, os ciclos de 22/10 dão **137, 136, 143 e 152** pessoas (soma das vistas: 198, 204, 210, 211). O resto deste relatório é o de 04/11.
+
 ## Resumo
 
 A trilha YOLO já conta as pessoas do auditório num momento, cada uma uma vez só, sem mapa de cadeiras. Na reunião de 22 de outubro ela dá **136 a 148 pessoas**, contra 198 a 210 se as 12 vistas fossem simplesmente somadas. Tudo roda local, numa GPU de 6 GB, em cerca de 4,5 s por captura completa.

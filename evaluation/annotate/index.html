@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabarito por pessoa</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Gabarito</h1>
+  <label class="run-pick">Ciclo
+    <select id="run"></select>
+  </label>
+  <nav id="views" class="views" aria-label="Vistas"></nav>
+  <span id="status" class="status" role="status">carregando…</span>
+</header>
+
+<main class="layout">
+  <section class="stage" id="stage">
+    <canvas id="canvas" tabindex="0" aria-label="Imagem da vista; clique para marcar uma cabeça"></canvas>
+    <p id="empty" class="empty" hidden></p>
+  </section>
+
+  <aside class="panel">
+    <section>
+      <h2 id="view-title">—</h2>
+      <p class="numbers"><span id="view-count">0</span> pessoas nesta vista ·
+        <span id="ghost-count">0</span> fantasmas</p>
+      <button id="done" class="done" type="button">Marcar vista como conferida <kbd>C</kbd></button>
+    </section>
+
+    <section>
+      <h2>Ciclo</h2>
+      <p class="numbers"><strong id="total">0</strong> pessoas · <span id="done-count">0</span>/12 vistas conferidas</p>
+      <p class="numbers small"><span id="from-yolo">0</span> pontos ainda do pré-preenchimento</p>
+    </section>
+
+    <section id="selected" class="selected" hidden>
+      <h2>Pessoa <span id="sel-id"></span></h2>
+      <p class="numbers small" id="sel-views"></p>
+      <label class="flag"><input type="checkbox" id="sel-standing"> em pé <kbd>E</kbd></label>
+      <label class="flag"><input type="checkbox" id="sel-uncertain"> dúvida <kbd>D</kbd></label>
+      <div class="row">
+        <button id="sel-unlink" type="button">Desligar <kbd>U</kbd></button>
+        <button id="sel-delete" type="button">Apagar ponto <kbd>Del</kbd></button>
+      </div>
+    </section>
+
+    <section class="help">
+      <h2>Como usar</h2>
+      <ul>
+        <li><b>Clique</b> numa cabeça para marcar. Perto de um fantasma, o ponto entra na mesma pessoa.</li>
+        <li><b>Fantasma</b> (círculo vazado): a pessoa já marcada em outra vista. Clique nele para ligar.</li>
+        <li><b>Arraste</b> um ponto para movê-lo; arraste o fundo para mover a imagem.</li>
+        <li><b>Roda do mouse</b>: zoom. <kbd>0</kbd> volta a imagem inteira.</li>
+        <li><kbd>←</kbd> <kbd>→</kbd> trocam de vista · <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz · <kbd>Esc</kbd> solta a seleção.</li>
+        <li>Laranja: veio do YOLO, ainda não conferido. Azul: marcado ou movido por você.</li>
+      </ul>
+      <p class="small">Salva sozinho. As imagens não saem desta máquina.</p>
+    </section>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

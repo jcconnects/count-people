@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Count the people in the room at one moment: each person once, even when several views see them.
 
-Every view is detected on its own (count_people.py). The calibration (calibrate_views.py) says
-where each pixel of one view lands in the others. A person is counted by the most zoomed-in view
-that actually detected them at that spot; the other views skip them.
+Every view is detected on its own (count_people.py) and written as detections.csv, the format every
+method shares. The deduplication itself is occupancy/dedup.py, the same for every method: the
+calibration (calibrate_views.py) says where each pixel of one view lands in the others, and a
+person is counted by the most zoomed-in view that actually detected them at that spot.
 
 Usage:
     python -X utf8 occupancy/yolo/calibrate_views.py     # once, or after a preset changes
-    python -X utf8 occupancy/yolo/count_room.py           # every run in docs/imgs/
-    python -X utf8 occupancy/yolo/count_room.py docs/imgs/20261022_194351
+    python -X utf8 occupancy/yolo/count_room.py           # every run in snapshots/
+    python -X utf8 occupancy/yolo/count_room.py snapshots/20261022_194351
 
-Output: results/yolo/room_counts.csv (one row per run), results/yolo/<run>/room.json (every detection
+Output: results/yolo/room_counts.csv (one row per run), results/yolo/<run>/detections.csv,
+results/yolo/<run>/room.json (every detection
 and which view counts it, read by viewer.py) and results/yolo/<run>/room_COUNT_X.jpg, where
 green = counted here, grey = already counted by another view (git-ignored).
 """
@@ -18,105 +20,16 @@ import argparse
 import csv
 import json
 import re
-import sys
-from collections import deque
+import time
 from pathlib import Path
 
 import cv2
-import numpy as np
+import torch
 from ultralytics import YOLO
 
-from count_people import DEFAULT_IMAGES_ROOT, DEFAULT_MODEL, DEFAULT_OUTPUT_ROOT, count_view
-
-CALIBRATION_FILE = Path(__file__).resolve().parent / "calibration.json"
-SHOULDERS = (5, 6)
-MIN_KEYPOINT_CONFIDENCE = 0.5
-# A view only "owns" people well inside its frame; someone cut by the border is left to a view
-# that sees them whole.
-BORDER_MARGIN_PX = 40
-# Same person in two views: the projected point lands within half a body width of the other detection.
-SAME_PERSON_RADIUS_IN_WIDTHS = 0.5
-
-
-def load_calibration():
-    if not CALIBRATION_FILE.exists():
-        sys.exit(f"{CALIBRATION_FILE} not found. Run calibrate_views.py first.")
-    return json.loads(CALIBRATION_FILE.read_text())
-
-
-def all_homographies(calibration):
-    """Matrix from every view to every other, chaining calibrated pairs (A->I->J when A-J is missing).
-
-    Breadth-first from each view, so the chain is always the shortest one available.
-    """
-    neighbours = {view: {} for view in calibration["views"]}
-    for pair in calibration["pairs"]:
-        forward = np.array(pair["homography"])
-        neighbours[pair["a"]][pair["b"]] = forward
-        neighbours[pair["b"]][pair["a"]] = np.linalg.inv(forward)
-    matrices = {}
-    for start in calibration["views"]:
-        reached = {start: np.eye(3)}
-        queue = deque([start])
-        while queue:
-            current = queue.popleft()
-            for following, step in neighbours[current].items():
-                if following not in reached:
-                    reached[following] = step @ reached[current]
-                    queue.append(following)
-        for target, matrix in reached.items():
-            matrices[start, target] = matrix
-    return matrices
-
-
-def project(matrix, point):
-    """Map one pixel through a homography; None when the spot is behind the other view's camera."""
-    x, y, w = matrix @ np.array([point[0], point[1], 1.0])
-    return None if w <= 1e-9 else np.array([x / w, y / w])
-
-
-def inside(point, width, height, margin=0):
-    return point is not None and margin <= point[0] < width - margin and margin <= point[1] < height - margin
-
-
-def anchor(person):
-    """One body point that is the same 3D spot in every view: between the shoulders, else upper chest."""
-    keypoints = person.keypoints
-    if min(keypoints[s, 2] for s in SHOULDERS) >= MIN_KEYPOINT_CONFIDENCE:
-        return keypoints[list(SHOULDERS), :2].mean(axis=0)
-    x1, y1, x2, y2 = person.box
-    return np.array([(x1 + x2) / 2, y1 + 0.25 * (y2 - y1)])
-
-
-def detection_at(people, point):
-    """Index of the detection sitting at this point (within half its own width), or None."""
-    best_index, best_distance = None, float("inf")
-    for index, person in enumerate(people):
-        distance = np.linalg.norm(anchor(person) - point)
-        if distance <= SAME_PERSON_RADIUS_IN_WIDTHS * (person.box[2] - person.box[0]) and distance < best_distance:
-            best_index, best_distance = index, distance
-    return best_index
-
-
-def owner_of(view, index, detections, matrices, zoom, size, priority_sign=1):
-    """(view, detection index) that counts this person: the most zoomed-in view that detected them here.
-
-    Views that see the spot well inside their frame win over views that see it at the border.
-    priority_sign=-1 flips the preference to the least zoomed-in view (used as a cross-check).
-    """
-    width, height = size
-    point = anchor(detections[view][index])
-    well_inside, at_border = [], []
-    for other, people in detections.items():
-        seen_at = project(matrices[view, other], point) if (view, other) in matrices else None
-        if not inside(seen_at, width, height):
-            continue
-        match = index if other == view else detection_at(people, seen_at)
-        if match is None:
-            continue  # that view looks at this spot but missed the person (occluded, too small)
-        (well_inside if inside(seen_at, width, height, BORDER_MARGIN_PX) else at_border).append((other, match))
-    candidates = well_inside or at_border or [(view, index)]
-    return max(candidates, key=lambda candidate: (priority_sign * zoom[candidate[0]], candidate[0]))
+from count_people import DEFAULT_IMAGES_ROOT, DEFAULT_MODEL, DEFAULT_OUTPUT_ROOT, count_view, to_detection
+from dedup import (DETECTIONS_FILE, all_homographies, count, load_calibration, owners, read_detections,
+                   write_detections)
 
 
 def count_room(model, run_dir, calibration, matrices, output_root):
@@ -124,22 +37,23 @@ def count_room(model, run_dir, calibration, matrices, output_root):
     width, height = calibration["image_size"]
     images = {view: cv2.imread(str(run_dir / f"{view}.jpg")) for view in calibration["views"]}
     images = {view: image for view, image in images.items() if image is not None}
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+    started = time.perf_counter()
     detections = {view: count_view(model, image, use_tiles=True) for view, image in images.items()}
-
-    zoom, size = calibration["zoom"], (width, height)
-    counted = {view: [] for view in detections}
-    owners = {}        # (view, index) -> (owner view, owner index), saved for the viewer
-    reverse_total = 0  # same rule with the opposite priority: should land close if deduplication works
-    for view, people in detections.items():
-        for index, person in enumerate(people):
-            owners[view, index] = owner_of(view, index, detections, matrices, zoom, size)
-            if owners[view, index][0] == view:
-                counted[view].append(person)
-            if owner_of(view, index, detections, matrices, zoom, size, -1)[0] == view:
-                reverse_total += 1
+    cost = {"seconds": round(time.perf_counter() - started, 2),
+            "vram_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20) if torch.cuda.is_available() else None}
 
     output_dir = output_root / run_dir.name
-    output_dir.mkdir(parents=True, exist_ok=True)
+    write_detections(output_dir / DETECTIONS_FILE, {view: [to_detection(view, person) for person in found]
+                                                    for view, found in detections.items()})
+    # Deduplicate what was written, rounding included, so dedup.py and evaluate.py get this same count.
+    people = {view: [] for view in detections} | read_detections(output_dir / DETECTIONS_FILE)
+    owned = owners(people, calibration, matrices)
+    counted = {view: [person for index, person in enumerate(found) if owned[view, index][0] == view]
+               for view, found in detections.items()}
+
+    (output_dir / "cost.json").write_text(json.dumps(cost), encoding="utf-8")  # read by evaluation/evaluate.py
     for view, image in images.items():
         canvas = image.copy()
         for person in detections[view]:
@@ -148,20 +62,18 @@ def count_room(model, run_dir, calibration, matrices, output_root):
             cv2.rectangle(canvas, (x1, y1), (x2, y2), (60, 200, 60) if kept else (150, 150, 150), 2 if kept else 1)
         cv2.imwrite(str(output_dir / f"room_{view}.jpg"), canvas)
 
-    people_seen = sum(len(p) for p in detections.values())
-    room = [p for people in counted.values() for p in people]
+    room = [person for found in counted.values() for person in found]
+    deduplicated = count(people, calibration, matrices)
     totals = {
         "run": run_dir.name,
         "views": len(images),
-        "people": len(room),
+        "people": deduplicated.pop("people"),
         "seated": sum(p.seated for p in room),
         "standing": sum(not p.seated for p in room),
-        "detections_all_views": people_seen,
-        "busiest_single_view": max(len(p) for p in detections.values()),
-        "people_reverse_priority": reverse_total,
-        **{f"counted_in_{view}": len(counted[view]) for view in counted},
+        **deduplicated,
     }
-    write_room_json(output_dir / "room.json", run_dir.name, size, zoom, detections, owners, totals)
+    write_room_json(output_dir / "room.json", run_dir.name, (width, height), calibration["zoom"],
+                    detections, owned, totals)
     return totals
 
 

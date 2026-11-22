@@ -1,0 +1,6 @@
+{
+  "_": "Runs by name prefix (YYYYMMDD_HHMM). Thresholds are tuned only on dev; test is kept for the final table.",
+  "dev": ["20261022_1943", "20261022_2001"],
+  "test": ["20261022_2027", "20261022_2032"],
+  "empty": ["20261001_"]
+}

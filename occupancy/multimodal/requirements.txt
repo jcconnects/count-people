@@ -1,0 +1,6 @@
+# torch/torchvision with CUDA come from https://download.pytorch.org/whl/cu128, install them first
+transformers>=4.57
+accelerate
+bitsandbytes
+pillow
+opencv-python

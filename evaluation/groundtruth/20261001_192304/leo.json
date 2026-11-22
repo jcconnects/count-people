@@ -6,7 +6,11 @@
   1920,
   1080
  ],
- "views_done": [],
+ "views_done": [
+  "COUNT_A",
+  "COUNT_B",
+  "COUNT_C"
+ ],
  "people": [
   {
    "id": 1,

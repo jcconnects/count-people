@@ -22,11 +22,11 @@ Cada método escreve `results/<método>/<run>/detections.csv`. Só esta etapa mu
 
 | Experimento | Detecção | O que responde | Situação |
 |---|---|---|---|
-| **YOLO** | YOLO26m-pose na imagem inteira + blocos 2×2, e 3×3 nas vistas amplas; só conta quem tem um ponto de rosto ([`occupancy/yolo/`](../occupancy/yolo/README.md)) | O quanto um detector convolucional pré-treinado resolve sozinho | Rodando. Erro médio de 5,0 pessoas nos ciclos de teste |
-| **Multimodal** | Qwen3-VL-4B em 4 bits, em blocos, pedindo um ponto na cabeça de cada pessoa (`occupancy/multimodal/ground.py`) | Se um modelo multimodal pequeno localiza as pessoas tão bem quanto o YOLO | Escrito, a validar |
-| **YOLO + multimodal** | YOLO com limiar baixo propõe; o Qwen3-VL-4B confere cada recorte (`occupancy/multimodal/verify.py`) | Se o modelo multimodal melhora o YOLO filtrando falsos positivos | Rodou (~1 min por ciclo): piorou, porque os falsos positivos do YOLO eram pedaços de gente e o modelo aprova quase tudo |
+| **YOLO** | YOLO26m-pose na imagem inteira + blocos 2×2, e 3×3 nas vistas amplas; só conta quem tem um ponto de rosto ([`occupancy/yolo/`](../occupancy/yolo/README.md)) | O quanto um detector convolucional pré-treinado resolve sozinho | Feito. MAE de 6,0 pessoas no teste |
+| **Multimodal** | Qwen3.5-4B e Qwen3.8-27B no Ollama da universidade, em blocos, pedindo um ponto na cabeça de cada pessoa (`occupancy/multimodal/ground.py`) | Se um modelo multimodal localiza as pessoas tão bem quanto o YOLO | Feito. MAE de 64,5 (4B) e 25,5 (27B) no teste |
+| **YOLO + multimodal** | YOLO com limiar baixo propõe; o Qwen confere cada recorte (`occupancy/multimodal/verify.py`) | Se o modelo multimodal melhora o YOLO filtrando falsos positivos | Feito. MAE de 5,0 (4B) e 5,5 (27B) no teste, empatado com o YOLO |
 
-A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabela como referência, para mostrar o ganho da deduplicação. Tudo roda local, na GPU da equipe (6 GB); nenhuma imagem vai para API externa.
+A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabela como referência, para mostrar o ganho da deduplicação. O YOLO roda local e o Qwen no servidor Ollama da universidade; nenhuma imagem vai para API externa. Configurações e resultados completos: [experimentos.md](experimentos.md).
 
 ## 3. Deduplicação: pronta, comum a todos os métodos
 
@@ -39,7 +39,7 @@ A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabel
 
 Resultados e verificação da deduplicação sem gabarito: [yolo-results.md](yolo-results.md).
 
-## 4. Avaliação: pronta, falta o gabarito
+## 4. Avaliação: pronta
 
 `evaluation/evaluate.py`, contra o gabarito por pessoa (pontos de cabeça ligados entre vistas), rotulado do zero com o [rotulador](../evaluation/annotator/README.md):
 
@@ -87,4 +87,3 @@ Um detector e um modelo multimodal já vêm treinados com a noção de "pessoa s
 - Quem guarda as capturas de reunião, onde e por quanto tempo (veja Dados e privacidade no README).
 - Se dá para capturar mais uma reunião: os 4 ciclos de 22/10 são de uma reunião só e correlacionados, o que deixa o MAE fraco estatisticamente.
 - Pessoas que nenhuma vista mostra ficam fora do gabarito também; ele mede "pessoas visíveis". Numa próxima captura, contar as pessoas na porta daria o total real.
-- Se o grounding do Qwen3-VL-4B funciona no fundo da sala, nas vistas amplas. Se não funcionar, isso é um resultado do experimento, não um bloqueio.

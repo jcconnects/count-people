@@ -25,7 +25,7 @@ def load_model():
     load_env()
     if os.environ.get("OLLAMA_URL"):
         model = Ollama(os.environ["OLLAMA_URL"], os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL),
-                       os.environ.get("OLLAMA_API_KEY"), os.environ.get("OLLAMA_CA_BUNDLE"))
+                       os.environ.get("OLLAMA_API_KEY"))
         print(f"model: {model.model_name} on the Ollama server")
         return model
     print(f"model: {MODEL_ID} on the local GPU")

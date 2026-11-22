@@ -1,6 +1,6 @@
 # Avaliação e gabarito
 
-O avaliador usa só a biblioteca padrão do Python. Formatos: [docs/formats.md](../docs/formats.md#gabarito). Métricas: [docs/pipeline.md](../docs/pipeline.md#4-avaliação-pronta-falta-o-gabarito).
+O avaliador usa só a biblioteca padrão do Python. Formatos: [docs/formats.md](../docs/formats.md#gabarito). Métricas: [docs/pipeline.md](../docs/pipeline.md#4-avaliação-pronta).
 
 ## Rotular
 

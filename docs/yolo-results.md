@@ -1,6 +1,6 @@
 # Resultados da trilha YOLO
 
-Relatório de 2026-11-04. Código e instruções de uso: [`occupancy/yolo/`](../occupancy/yolo/README.md).
+Relatório de 2026-11-04. Código e instruções de uso: [`occupancy/yolo/`](../occupancy/yolo/README.md). A avaliação final contra o gabarito, com os três experimentos, está em [experimentos.md](experimentos.md).
 
 > **Atualização de 2026-11-22.** A deduplicação saiu para `occupancy/dedup.py` e passou a seguir as escolhas de dona até uma só. Antes, perto da margem de 40 px, duas vistas podiam apontar uma para a outra e ninguém contava a pessoa. Com isso e a versão atual do `ultralytics`, os ciclos de 22/10 dão **137, 136, 143 e 152** pessoas (soma das vistas: 198, 204, 210, 211). O resto deste relatório é o de 04/11.
 

@@ -81,6 +81,7 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `docs/command-reference.md` | Todos os comandos que a câmera aceita, com seus parâmetros |
 | `docs/pipeline.md` | As etapas em detalhe, as métricas e as decisões |
 | `docs/yolo-results.md` | Resultados da trilha YOLO: método, números e limitações |
+| `docs/experimentos.md` | Experimentos, configurações, resultados e roteiro do pôster |
 | `docs/formats.md` | Os formatos de arquivo entre as etapas |
 | `docs/team.md` | Papéis, fases e regras de trabalho da equipe |
 | `occupancy/yolo/` | Detecção YOLO, calibração das vistas e a interface `viewer.py` |

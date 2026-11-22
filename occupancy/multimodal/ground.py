@@ -35,6 +35,10 @@ VIEWS = [f"COUNT_{letter}" for letter in "ABCDEFGHIJKL"]
 
 TILE_GRID = (3, 2)       # columns, rows: 1920x1080 becomes six ~730x620 tiles, each seen near full size
 TILE_OVERLAP = 0.15
+# --tiles wide cuts only the wide views, as the YOLO track does (occupancy/yolo/count_people.py). In the
+# close-ups a person can be larger than a tile, and the model sees only pieces of them.
+WIDE_VIEWS = {"COUNT_A", "COUNT_I", "COUNT_J", "COUNT_K", "COUNT_L"}
+TILE_MODES = ("all", "wide", "none")
 MERGE_RADIUS_PX = 20     # two points this close, from overlapping tiles, are the same head
 PROMPT = ("Point to the head of every person in this image, including people who are partly hidden, "
           "seen from behind, or small in the background. Do not point at empty chairs, bags or coats. "
@@ -68,10 +72,10 @@ def merge(points):
     return [(sum(p[0] for p in g) / len(g), sum(p[1] for p in g) / len(g)) for g in groups]
 
 
-def ground_view(qwen, image, log):
+def ground_view(qwen, image, log, tiled=True):
     height, width = image.shape[:2]
     points = []
-    for x, y, w, h in tiles_of(width, height):
+    for x, y, w, h in (tiles_of(width, height) if tiled else [(0, 0, width, height)]):
         answer = qwen.ask(image[y:y + h, x:x + w], PROMPT)
         found = parse_points(answer)
         log.append({"tile": [x, y, w, h], "answer": answer, "points": len(found)})
@@ -83,6 +87,8 @@ def main():
     parser = argparse.ArgumentParser(description="Qwen3-VL grounding: one point per head.")
     parser.add_argument("runs", nargs="*", type=Path, help=f"run folders (default: all in {DEFAULT_IMAGES_ROOT})")
     parser.add_argument("--out", type=Path, help="default: results/qwen, or results/qwen_ollama on the server")
+    parser.add_argument("--tiles", choices=TILE_MODES, default="all",
+                        help="cut every view into tiles (default), only the wide views, or none")
     args = parser.parse_args()
     runs = args.runs or sorted(p for p in DEFAULT_IMAGES_ROOT.glob("*") if p.is_dir())
 
@@ -97,7 +103,8 @@ def main():
             if image is None:
                 continue
             view_log = []
-            detections[view] = [Detection(view, point) for point in ground_view(qwen, image, view_log)]
+            tiled = args.tiles == "all" or (args.tiles == "wide" and view in WIDE_VIEWS)
+            detections[view] = [Detection(view, point) for point in ground_view(qwen, image, view_log, tiled)]
             log += [{"view": view, **entry} for entry in view_log]
         out = out_root / run_dir.name
         write_detections(out / DETECTIONS_FILE, detections)

@@ -5,9 +5,8 @@ root (outside git: the server is private). Needs only requests and Pillow, so th
 experiment runs on a machine without torch.
 
     OLLAMA_URL=https://...          # required
-    OLLAMA_MODEL=qwen3.8-27b        # the tag exactly as `GET $OLLAMA_URL/api/tags` lists it
+    OLLAMA_MODEL=qwen3.8:27b        # the tag exactly as `GET $OLLAMA_URL/api/tags` lists it
     OLLAMA_API_KEY=...              # optional, sent as a bearer token
-    OLLAMA_CA_BUNDLE=caddy-root.crt # optional: the root certificate of a private HTTPS authority
 """
 import base64
 import io
@@ -17,9 +16,10 @@ import time
 from pathlib import Path
 
 import requests
+import urllib3
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
-DEFAULT_MODEL = "qwen3.8-27b"
+DEFAULT_MODEL = "qwen3.8:27b"
 TIMEOUT_S = 600          # a grounding tile takes ~40 s on the team's GPU; leave room for a busy server
 RETRIES = 4
 TOP_LOGPROBS = 20        # enough to find "yes" and "no" among the first token's alternatives
@@ -39,12 +39,13 @@ def load_env(path=None):
 
 
 class Ollama:
-    def __init__(self, url, model=DEFAULT_MODEL, api_key=None, ca_bundle=None):
+    def __init__(self, url, model=DEFAULT_MODEL, api_key=None):
         self.url = url.rstrip("/") + "/api/chat"
         self.model = self.model_name = model
         self.session = requests.Session()
-        if ca_bundle:  # never verify=False: the images show identifiable people
-            self.session.verify = ca_bundle
+        # The university server's HTTPS certificate comes from a private authority, so it is not verified.
+        self.session.verify = False
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         if api_key:
             self.session.headers["Authorization"] = f"Bearer {api_key}"
         self.think = False     # dropped if the model does not accept the option

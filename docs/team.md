@@ -40,7 +40,7 @@ Fornece as imagens, avalia os três experimentos e produz a tabela final.
 Diz quantas pessoas havia de fato, e onde, em cada ciclo rotulado.
 
 - Mantém a ferramenta de rotulagem (`evaluation/annotator/`): local, só em 127.0.0.1, com os fantasmas projetados entre as vistas.
-- Rotula os ciclos da tabela em [pipeline.md](pipeline.md#4-avaliação-pronta-falta-o-gabarito), começando pelo das 19h43, sempre do zero.
+- Rotula os ciclos da tabela em [pipeline.md](pipeline.md#4-avaliação-pronta), começando pelo das 19h43, sempre do zero.
 - Marca `em pé` e `dúvida`, e só marca uma vista como conferida depois de passar por todas as pessoas dela.
 
 ### C · Trilha YOLO

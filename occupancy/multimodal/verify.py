@@ -36,7 +36,7 @@ RESULTS_ROOT = REPO_ROOT / "results"
 CANDIDATES_FILE = "candidates.csv"
 VIEWS = [f"COUNT_{letter}" for letter in "ABCDEFGHIJKL"]
 
-PROPOSAL_CONFIDENCE = 0.15   # YOLO alone uses 0.35; the VLM filters what this lets in
+PROPOSAL_CONFIDENCE = 0.15   # YOLO alone uses 0.25; the VLM filters what this lets in
 DEFAULT_THRESHOLD = 0.5      # P(yes) to keep a candidate; tune on the dev runs only
 CROP_PADDING = 0.25          # context around the box, as a fraction of its size
 MIN_CROP_SIDE_PX = 96        # tiny crops are enlarged so the model sees more than a few patches

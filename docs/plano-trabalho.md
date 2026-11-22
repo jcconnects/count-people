@@ -105,12 +105,12 @@ Três experimentos, todos com a mesma deduplicação, o mesmo gabarito e as mesm
 | Experimento | Detecção | O que responde |
 | --- | --- | --- |
 | **YOLO** | YOLO26m-pose em imagem inteira + blocos ampliados (o que já existe) | O quanto um detector convolucional pré-treinado resolve sozinho |
-| **Multimodal** | Qwen3-VL-4B em blocos, pedindo um ponto na cabeça de cada pessoa (grounding) | Se um VLM pequeno consegue localizar as pessoas tão bem quanto o YOLO |
-| **YOLO + multimodal** | YOLO com limiar de confiança mais baixo propõe candidatos; o Qwen3-VL-4B confere cada recorte ("há uma pessoa aqui?") | Se o VLM melhora o YOLO filtrando falsos positivos, o que permite baixar o limiar e recuperar quem o YOLO perderia |
+| **Multimodal** | Qwen em blocos, pedindo um ponto na cabeça de cada pessoa (grounding) | Se um VLM consegue localizar as pessoas tão bem quanto o YOLO |
+| **YOLO + multimodal** | YOLO com limiar de confiança mais baixo propõe candidatos; o Qwen confere cada recorte ("há uma pessoa aqui?") | Se o VLM melhora o YOLO filtrando falsos positivos, o que permite baixar o limiar e recuperar quem o YOLO perderia |
 
 A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabela como referência, para mostrar o ganho da deduplicação.
 
-**VLM: Qwen3-VL-4B-Instruct.** Faz grounding nativo (devolve caixas e pontos), é forte em contagem para o tamanho e, quantizado em 4 bits, ocupa ~3 GB, o que deixa folga na GTX 1660 Ti de 6 GB para os tokens da imagem. Tudo roda local, e nenhuma imagem vai para API externa (LGPD).
+**VLM.** O plano era o Qwen3-VL-4B-Instruct em 4 bits na GPU de 6 GB. Ele coube (3,2 GB), mas levava ~50 min por ciclo de grounding. Os experimentos rodaram no servidor Ollama da universidade com dois tamanhos: `qwen3.5:4b` e `qwen3.8:27b`. As imagens só vão para esse servidor, e nenhuma para API externa (LGPD).
 
 ## Métricas
 
@@ -122,21 +122,20 @@ A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabel
 
 ## Situação em 22/11/2026
 
-A `feat/v2-dedup-gabarito` (dedup, avaliador, YOLO ajustado e `occupancy/multimodal/`) foi juntada na `entrega/yolo-vs-multimodal`, que agora tem tudo: plano, rotulador (`evaluation/annotator/`), gabarito e experimentos. O segundo rotulador (`evaluation/annotate.py`) saiu. Falta levar a branch para a `main`.
+Os três experimentos rodaram, com tudo escolhido no desenvolvimento e o teste rodado uma única vez. Configurações, tabelas completas e roteiro do pôster: [experimentos.md](experimentos.md).
 
-**Primeiros resultados (YOLO, contra o gabarito):**
+| Método (teste: 20h27 e 20h32) | MAE | F1 por imagem |
+| --- | --- | --- |
+| Soma das vistas, sem deduplicar | 55,0 | – |
+| YOLO antes do ajuste | 14,5 | 0,87 |
+| YOLO ajustado | 6,0 | 0,92 |
+| Qwen3.5-4B sozinho | 64,5 | 0,67 |
+| Qwen3.8-27B sozinho | 25,5 | 0,72 |
+| YOLO + Qwen3.5-4B | 5,0 | 0,92 |
+| YOLO + Qwen3.8-27B | 5,5 | 0,92 |
 
-| Ciclo | Uso | Gabarito | YOLO antes do ajuste | YOLO ajustado | YOLO + Qwen (antes do ajuste) |
-| --- | --- | --- | --- | --- | --- |
-| 22/10 19h43 | Desenvolvimento | 121 (leo) | 137 | 120 | 142 |
-| 22/10 20h01 | Desenvolvimento | 129 (francisco) | 136 | 129 | 148 |
-| 22/10 20h27 | Teste | 124 (leo) | 142 | 124 | 147 |
-| 22/10 20h32 | Teste | 125 (francisco) | 152 | 115 | 163 |
-
-- Nos ciclos de teste, o erro absoluto médio do YOLO caiu de 22,5 para 5,0 pessoas. Os erros de contagem (pessoas não contadas, contadas duas vezes ou inventadas) caíram de 94 para 53; parte dos que sobram se cancela no total.
-- Os falsos positivos do YOLO eram caixas repetidas e pedaços de gente cortados pela borda, sobretudo nos close-ups `B`, `F`, `G` e `H`. Os ajustes, escolhidos só nos ciclos de desenvolvimento, estão em `docs/yolo-results.md`: exigir um ponto de rosto, descartar meia pessoa cortada por bloco, blocos 3×3 nas vistas amplas e não juntar caixas sobrepostas com cabeças diferentes.
-- YOLO + Qwen piorou: o Qwen3-VL-4B aprova quase todo recorte (P(sim) ≈ 1), porque os falsos positivos são de fato partes de gente. Ainda não foi refeito com o YOLO ajustado.
-- Qwen3-VL-4B em 4 bits, na RTX 3060 de 6 GB: 3,2 GB de VRAM, coordenadas na grade 0–1000 conferidas em imagem sintética (18 de 18), 0,5 s por recorte sim/não e ~40 s por bloco de grounding.
+- A deduplicação é o que mais pesa; o YOLO ajustado é o melhor custo-benefício; o multimodal sozinho perde para o YOLO; YOLO + Qwen empata com o YOLO.
+- O Qwen rodou no servidor Ollama da universidade, não na GPU de 6 GB: lá o Qwen3-VL-4B levava ~50 min por ciclo de grounding.
 
 ## O que precisa ser feito
 
@@ -162,15 +161,18 @@ A `feat/v2-dedup-gabarito` (dedup, avaliador, YOLO ajustado e `occupancy/multimo
 - [x] YOLO: ajustar nos ciclos de desenvolvimento e conferir nos de teste
 - [x] Rodar o Qwen3-VL-4B em 4 bits na GPU e medir VRAM e tempo (`occupancy/multimodal/bench.py`)
 - [x] YOLO + multimodal: primeira rodada, com o YOLO antes do ajuste
-- [ ] YOLO + multimodal: refazer com o YOLO ajustado (`verify.py`, ~10 min)
-- [ ] Multimodal: grounding em blocos (`ground.py`). Está escrito, mas não rodou: ~50 min por ciclo, ~6–7 h para os 8. Testar antes num ciclo de desenvolvimento, e tentar acelerar a geração
+- [x] Rodar o Qwen no servidor Ollama da universidade (`OLLAMA_URL` no `.env`), com `qwen3.5:4b` e `qwen3.8:27b`
+- [x] Multimodal: grounding em blocos (`ground.py`), com a escolha dos blocos no desenvolvimento
+- [x] YOLO + multimodal com o YOLO ajustado (`verify.py`), com o limiar escolhido no desenvolvimento
+- [x] YOLO antes do ajuste nos ciclos de teste, para medir o efeito do ajuste
 - [ ] Guardar no repositório os scripts que afinaram o YOLO a partir das detecções salvas, para o ajuste ser reproduzível
 
 **Entrega**
 
 - [x] Juntar as duas branches e ficar com um rotulador (`evaluation/annotator/`) e uma versão do `docs/formats.md`
 - [ ] Levar a `entrega/yolo-vs-multimodal` para a `main`
-- [ ] Tabela final nos ciclos de teste com os três métodos, erro por vista, casos de falha e custo
+- [x] Tabela final nos ciclos de teste com os três métodos, erro por vista, casos de falha e custo ([experimentos.md](experimentos.md))
+- [ ] Pôster, a partir do roteiro em [experimentos.md](experimentos.md#roteiro-do-pôster)
 - [ ] Demonstração no `viewer.py`
 - [ ] Texto e apresentação, com imagens anonimizadas
 - [x] Atualizar README e `docs/` do repositório para a v2 (`formats.md`, `pipeline.md`, `team.md`): sai o mapa de assentos, entra o gabarito por pessoa. Feito na `feat/v2-dedup-gabarito`
@@ -191,8 +193,8 @@ A `feat/v2-dedup-gabarito` (dedup, avaliador, YOLO ajustado e `occupancy/multimo
 | Uma única reunião (4 ciclos correlacionados): MAE fraco estatisticamente | Ênfase nas métricas por imagem (centenas de pessoas). Capturar mais uma reunião se possível. |
 | Pessoas invisíveis em todas as vistas ficam fora do gabarito também | Declarar o gabarito como "pessoas visíveis". Numa próxima captura, contar as pessoas na porta para ter o total real. |
 | Gabarito enviesado a favor de um método | Rotular do zero, sem detecções de nenhum método na tela |
-| Qwen3-VL-4B lento ou impreciso em 6 GB | Limitar a resolução por bloco (`max_pixels`). No experimento YOLO + multimodal, o VLM vê só recortes pequenos, o que é barato. Se o grounding falhar no fundo da sala, isso é um resultado do experimento multimodal, não um bloqueio. Medido: a verificação é rápida (0,5 s por recorte), o grounding é lento (~40 s por bloco). |
-| Ajustar olhando para o teste | Parâmetros escolhidos só em 19h43 e 20h01; 20h27 e 20h32 rodados uma vez por versão. O erro das 20h32 (gente em pé) só deve ser atacado com gente em pé marcada nos ciclos de desenvolvimento. |
+| Qwen3-VL-4B lento ou impreciso em 6 GB | Aconteceu: ~40 s por bloco de grounding. Os experimentos foram para o servidor Ollama da universidade (~100 s por ciclo). |
+| Ajustar olhando para o teste | Parâmetros escolhidos só em 19h43 e 20h01, e congelados antes da rodada final do teste. Dev e teste são da mesma reunião, então o teste é otimista; uma segunda reunião rotulada seria o teste independente. O erro das 20h32 (gente em pé) só deve ser atacado com gente em pé marcada nos ciclos de desenvolvimento. |
 | Erro de casamento em fileiras densas nas vistas amplas | Medido pela métrica de deduplicação (0, 1, 2+ vezes) |
 | Calibração presa aos presets | Recalibrar se alguém salvar de novo um preset `COUNT_` |
 | LGPD | Imagens só locais. Figuras da apresentação com rostos borrados ou sobre a sala vazia. Conferir se o rotulador de assentos no claude.ai recebeu imagens com pessoas. |

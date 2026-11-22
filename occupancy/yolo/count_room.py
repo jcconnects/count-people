@@ -40,7 +40,7 @@ def count_room(model, run_dir, calibration, matrices, output_root):
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
-    detections = {view: count_view(model, image, use_tiles=True) for view, image in images.items()}
+    detections = {view: count_view(model, image, use_tiles=True, view=view) for view, image in images.items()}
     cost = {"seconds": round(time.perf_counter() - started, 2),
             "vram_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20) if torch.cuda.is_available() else None}
 

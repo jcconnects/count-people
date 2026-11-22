@@ -17,7 +17,7 @@ Plano v2 (2026-11-22). Todas as etapas trabalham sobre as mesmas doze vistas fix
 | 3. Deduplicação | Conta cada pessoa uma vez, com as homografias entre vistas | Pronta: `occupancy/dedup.py` |
 | 4. Avaliação | Compara cada experimento com o gabarito por pessoa | Avaliador e ferramenta de gabarito prontos em `evaluation/`; falta rotular |
 
-Na reunião de 22/10, o YOLO conta de 136 a 152 pessoas, contra 198 a 211 somando as vistas. Detalhes, métricas e decisões: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
+Na reunião de 22/10, contra o primeiro gabarito, o YOLO erra o total por 3 a 10 pessoas (121 contra 124 e 115 contra 125 nos ciclos de teste), contra 46 a 58 a mais somando as vistas. Detalhes, métricas e decisões: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
 
 ## Equipe
 

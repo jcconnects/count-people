@@ -70,7 +70,7 @@ a cada execução
 
 ## Resultados (2026-11-04)
 
-> Em 2026-11-22 a deduplicação passou a seguir as escolhas de dona até uma só (veja [pipeline.md](../../docs/pipeline.md#3-deduplicação-pronta-comum-a-todos-os-métodos)). Os ciclos de 22/10 passaram a 137, 136, 143 e 152 pessoas; a soma das vistas, com a versão atual do `ultralytics`, a 198, 204, 210 e 211. As tabelas abaixo são as de 04/11.
+> Em 2026-11-22 a deduplicação passou a seguir as escolhas de dona até uma só (veja [pipeline.md](../../docs/pipeline.md#3-deduplicação-pronta-comum-a-todos-os-métodos)). Os ciclos de 22/10 passaram a 137, 136, 143 e 152 pessoas; a soma das vistas, com a versão atual do `ultralytics`, a 198, 204, 210 e 211. Depois, com o primeiro gabarito, a detecção ganhou o filtro de rosto, os blocos 3×3 nas vistas amplas e outros ajustes, e os totais passaram a 117, 125, 121 e 115 contra 121, 129, 124 e 125 no gabarito ([yolo-results.md](../../docs/yolo-results.md)). As tabelas abaixo são as de 04/11.
 
 Relatório completo, com método, verificação e limitações: [docs/yolo-results.md](../../docs/yolo-results.md).
 

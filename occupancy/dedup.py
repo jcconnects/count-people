@@ -38,8 +38,10 @@ DETECTION_FIELDS = ["view", "x1", "y1", "x2", "y2", "px", "py", "score"]
 # A view only "owns" people well inside its frame; someone cut by the border is left to a view
 # that sees them whole.
 BORDER_MARGIN_PX = 40
-# Same person in two views: the projected point lands within half a body width of the other detection.
-SAME_PERSON_RADIUS_IN_WIDTHS = 0.5
+# Same person in two views: the projected point lands within this many body widths of the other
+# detection. 0.75 (tuned on the development runs, 2026-11-22; it was 0.5) links more of the people seen
+# in two views, whose shoulder points shift a little between the two angles.
+SAME_PERSON_RADIUS_IN_WIDTHS = 0.75
 # For methods without boxes there is no body width; 30 px is about half a person at the back of the
 # room in the wide views, and the projection error between views is 4-6 px.
 POINT_ONLY_RADIUS_PX = 30

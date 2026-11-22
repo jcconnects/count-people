@@ -95,7 +95,7 @@ def run_models(runs, out_root, threshold):
             image = cv2.imread(str(run_dir / f"{view}.jpg"))
             if image is None:
                 continue
-            for person in count_view(yolo, image, use_tiles=True, min_confidence=PROPOSAL_CONFIDENCE):
+            for person in count_view(yolo, image, use_tiles=True, min_confidence=PROPOSAL_CONFIDENCE, view=view):
                 detection = to_detection(view, person)
                 p_yes = qwen.probability_yes(crop(image, detection.box), PROMPT)
                 rows.append({"view": view, **dict(zip(("x1", "y1", "x2", "y2"), (round(v, 1) for v in detection.box))),

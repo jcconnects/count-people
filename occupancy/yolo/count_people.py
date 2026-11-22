@@ -34,7 +34,9 @@ DEFAULT_OUTPUT_ROOT = REPO_ROOT / "results" / "yolo"
 DEFAULT_MODEL = Path(__file__).resolve().parent / "weights" / "yolo26m-pose.pt"  # downloaded on first run
 
 # --- detection ---
-MIN_PERSON_CONFIDENCE = 0.35  # below this, YOLO's "person" guesses on seats and coats get noisy
+# Tuned on the development runs against the ground truth (2026-11-22): 0.35 missed small people at the
+# back; with the face rule below, 0.25 recovers them without letting body parts in.
+MIN_PERSON_CONFIDENCE = 0.25
 INFERENCE_SIZE_PX = 1280      # long side YOLO sees; the camera frames are 1920x1080
 DUPLICATE_IOU = 0.5           # two boxes overlapping this much are the same person
 CONTAINED_FRACTION = 0.7      # a box this much inside a stronger one is a cut-off copy from a tile edge
@@ -42,6 +44,20 @@ CONTAINED_FRACTION = 0.7      # a box this much inside a stronger one is a cut-o
 # --- tiling: people at the back of the room are only 20-40 px tall in the full frame ---
 TILE_GRID = (2, 2)            # columns, rows; each tile is then seen at ~2x zoom
 TILE_OVERLAP = 0.15           # fraction of a tile shared with its neighbour, so nobody is split in half
+# The wide views also get a 3x3 grid (~3x zoom): most people missed against the ground truth were small
+# ones at the back of COUNT_J, COUNT_K and COUNT_L.
+FINE_TILE_GRID = (3, 3)
+FINE_TILE_OVERLAP = 0.2
+WIDE_VIEWS = {"COUNT_A", "COUNT_I", "COUNT_J", "COUNT_K", "COUNT_L"}
+# A tile cuts the people on its inner edges in half; the full pass or the neighbour tile sees them whole.
+TILE_EDGE_PX = 4
+
+# --- a person needs a head ---
+# Most false positives against the ground truth were body parts: an arm or legs at the frame border,
+# or half a person cut by a tile. They have no face keypoint (nose, eyes, ears), so a detection is kept
+# only when one of them reaches this confidence. Ears count, so people seen from behind stay.
+FACE = (0, 1, 2, 3, 4)
+MIN_FACE_CONFIDENCE = 0.2
 
 # --- seated or standing, from COCO keypoints ---
 SHOULDERS, HIPS, KNEES = (5, 6), (11, 12), (13, 14)
@@ -60,11 +76,11 @@ class Person:
     seated: bool = True
 
 
-def tiles_of(width, height):
+def tiles_of(width, height, grid=TILE_GRID, overlap=TILE_OVERLAP):
     """Yield (x, y, w, h) for an overlapping grid that covers the whole image."""
-    columns, rows = TILE_GRID
-    tile_width = int(width / (columns - (columns - 1) * TILE_OVERLAP))
-    tile_height = int(height / (rows - (rows - 1) * TILE_OVERLAP))
+    columns, rows = grid
+    tile_width = int(width / (columns - (columns - 1) * overlap))
+    tile_height = int(height / (rows - (rows - 1) * overlap))
     for row in range(rows):
         for column in range(columns):
             x = round(column * (width - tile_width) / max(columns - 1, 1))
@@ -121,19 +137,36 @@ def is_seated(keypoints):
     return True
 
 
-def count_view(model, image, use_tiles, min_confidence=MIN_PERSON_CONFIDENCE):
+def cut_by_inner_edge(box, tile, width, height):
+    """True when the box touches an edge of its tile that is not the image border."""
+    x1, y1, x2, y2 = box
+    x, y, w, h = tile
+    return ((x > 0 and x1 <= x + TILE_EDGE_PX) or (y > 0 and y1 <= y + TILE_EDGE_PX) or
+            (x + w < width and x2 >= x + w - TILE_EDGE_PX) or (y + h < height and y2 >= y + h - TILE_EDGE_PX))
+
+
+def has_face(person):
+    return max(person.keypoints[i, 2] for i in FACE) >= MIN_FACE_CONFIDENCE
+
+
+def count_view(model, image, use_tiles, min_confidence=MIN_PERSON_CONFIDENCE, view=None):
     """All people in one camera view, each marked seated or standing.
 
     min_confidence is lowered by the YOLO + multimodal experiment, where the VLM filters the extra guesses.
+    view (e.g. "COUNT_J") turns on the finer tiles for the wide views.
     """
     full_pass = detect(model, image, min_confidence=min_confidence)
     people = list(full_pass)
     if use_tiles:
         height, width = image.shape[:2]
-        for x, y, w, h in tiles_of(width, height):
-            people += detect(model, image[y:y + h, x:x + w], offset=(x, y), from_tile=True,
-                             min_confidence=min_confidence)
-    people = merge_duplicates(people)
+        grids = [(TILE_GRID, TILE_OVERLAP)] + ([(FINE_TILE_GRID, FINE_TILE_OVERLAP)] if view in WIDE_VIEWS else [])
+        for grid, overlap in grids:
+            for tile in tiles_of(width, height, grid, overlap):
+                x, y, w, h = tile
+                found = detect(model, image[y:y + h, x:x + w], offset=(x, y), from_tile=True,
+                               min_confidence=min_confidence)
+                people += [p for p in found if not cut_by_inner_edge(p.box, tile, width, height)]
+    people = [person for person in merge_duplicates(people) if has_face(person)]
     for person in people:
         person.seated = is_seated(person.keypoints)
         # The kept box may come from a tile even when the full pass saw the person too; only
@@ -187,7 +220,7 @@ def count_run(model, run_dir, output_root, use_tiles):
         if image is None:
             print(f"{path}: unreadable image, skipped", file=sys.stderr)
             continue
-        people = count_view(model, image, use_tiles)
+        people = count_view(model, image, use_tiles, view=path.stem)
         detections[path.stem] = [to_detection(path.stem, person) for person in people]
         cv2.imwrite(str(output_dir / path.name), draw(image, people))
         heights = [p.box[3] - p.box[1] for p in people]

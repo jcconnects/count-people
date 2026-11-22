@@ -46,7 +46,7 @@ Resultados e verificação da deduplicação sem gabarito: [yolo-results.md](yol
 - **Detector, por imagem:** precisão, revocação e F1 por vista. Uma detecção casa com um ponto do gabarito se o ponto cai dentro da caixa (ou a até 30 px do ponto, para métodos só de pontos), um a um.
 - **Sistema, por ciclo:** total previsto contra o do gabarito, erro absoluto e relativo, MAE nos ciclos de teste.
 - **Deduplicação:** quantas pessoas do gabarito foram contadas 0, 1 ou 2+ vezes, e quantos falsos positivos chegaram ao total. Separa erro de detecção de erro de deduplicação.
-- **Concordância humana:** diferença de total e F1 dos pontos entre os dois anotadores dos ciclos rotulados duas vezes. É o piso de erro razoável.
+- **Concordância humana:** diferença de total e F1 dos pontos entre os dois anotadores dos ciclos rotulados duas vezes. É o piso de erro razoável. Ainda não medida: cada ciclo tem um rótulo só.
 - **Custo:** segundos por ciclo e VRAM de pico.
 
 | Ciclo | Uso | Anotadores |
@@ -55,7 +55,7 @@ Resultados e verificação da deduplicação sem gabarito: [yolo-results.md](yol
 | 22/10 20h01 | Desenvolvimento | francisco |
 | 22/10 20h27 | Teste | leo |
 | 22/10 20h32 | Teste (mais gente em pé) | francisco |
-| 01/10, 4 ciclos | Falso positivo (sala quase vazia) | Os dois (concordância humana) |
+| 01/10, 4 ciclos | Falso positivo (sala quase vazia) | francisco |
 
 ## Por que o mapa de cadeiras saiu (2026-11-22)
 

@@ -94,7 +94,7 @@ O arquivo só tem coordenadas e pode ir para o repositório. As imagens continua
 | 22/10 20h01 | Desenvolvimento | Um |
 | 22/10 20h27 | Teste | Um |
 | 22/10 20h32 | Teste (mais gente em pé) | Um |
-| 01/10, 3 ciclos | Teste de falso positivo (sala quase vazia) | Um, rápido |
+| 01/10, 4 ciclos | Teste de falso positivo (sala quase vazia) | Um |
 
 Limiares e parâmetros só são ajustados nos ciclos de desenvolvimento. Os de teste ficam reservados para a tabela final.
 
@@ -143,9 +143,9 @@ Os três experimentos rodaram, com tudo escolhido no desenvolvimento e o teste r
 
 - [x] Ferramenta de gabarito (`evaluation/annotator/`, local, só em 127.0.0.1)
 - [x] Rotular os 4 ciclos de 22/10, do zero: 19h43 e 20h27 por leo, 20h01 e 20h32 por francisco
-- [x] Rotular os 4 ciclos de 01/10, pelos dois anotadores (concordância humana)
+- [x] Rotular os 4 ciclos de 01/10
 - [x] Combinar o critério entre os anotadores: conta toda pessoa que aparece, sentada ou em pé, inclusive na mesa do fundo e cortada pela borda, desde que a cabeça esteja visível. Quem se levanta ou anda enquanto a câmera se move continua sendo uma pessoa só
-- [ ] Revisar 01/10 18h23 e 18h55 com esse critério (francisco marcou 3, leo marcou 1)
+- [x] Resolver a divergência de 01/10 18h23 e 18h55 (3 contra 1 pessoa): ficou o rótulo que marca as cabeças cortadas pela borda, e o outro saiu. Cada ciclo tem agora um rótulo só
 - [ ] Marcar quem está em pé (`E`) nos ciclos de desenvolvimento: hoje nenhum tem gente em pé marcada, e o YOLO perde 22 pessoas às 20h32, o ciclo com 28 em pé
 - [ ] Segundo anotador em algumas vistas do 19h43, para medir o erro humano na reunião
 

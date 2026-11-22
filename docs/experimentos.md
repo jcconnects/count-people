@@ -16,7 +16,7 @@ Quantas pessoas há no auditório num dado momento, a partir das 12 vistas da c�
 | 22/10 20h01 | Reunião | Desenvolvimento | francisco, 129 pessoas |
 | 22/10 20h27 | Reunião | Teste | leo, 124 pessoas |
 | 22/10 20h32 | Reunião, 28 pessoas em pé | Teste | francisco, 125 pessoas |
-| 01/10 18h23, 18h55, 19h07, 19h23 | Sala quase vazia | Falsos positivos | os dois |
+| 01/10 18h23, 18h55, 19h07, 19h23 | Sala quase vazia | Falsos positivos | francisco, 3, 3, 1 e 3 pessoas |
 
 - Um ciclo tem as 12 vistas, capturadas em sequência pela câmera (~90 s). O 01/10 19h23 tem só 3 vistas.
 - Gabarito rotulado do zero no [rotulador](../evaluation/annotator/README.md): um ponto na cabeça de cada pessoa em cada vista em que ela aparece, com a mesma pessoa ligada entre as vistas. Conta todo mundo que aparece, sentado ou em pé.
@@ -64,7 +64,7 @@ H(A→B) = K_B · R(A→B) · K_A⁻¹        R: rotação (pan/tilt) entre as v
 - **Por ciclo:** total previsto contra o gabarito, e erro absoluto médio (MAE) por divisão.
 - **Por pessoa do gabarito:** contada 0, 1 ou 2+ vezes, e falsos positivos que chegaram ao total. Separa erro de detecção de erro de deduplicação, que o total esconde quando os erros se compensam.
 - **Por vista:** precisão, revocação e F1.
-- **Concordância humana:** diferença de total e F1 dos pontos quando um ciclo tem dois anotadores.
+- **Concordância humana:** diferença de total e F1 dos pontos quando um ciclo tem dois anotadores. Não foi medida: cada ciclo ficou com um rótulo só.
 - **Custo:** segundos por ciclo (`cost.json`).
 
 ## Gabarito
@@ -165,7 +165,20 @@ Escolhas feitas aqui, antes do teste:
 
 ### Sala quase vazia (01/10)
 
-Todos os métodos erram de 1 a 3 pessoas por ciclo (MAE de 1,0 a 1,3), menos o Qwen3.5-4B sozinho (3,3). A medida ainda não é confiável: os dois anotadores divergem em 18h23 (3 contra 1 pessoa, F1 dos pontos 0,5) e em 18h55 (3 contra 1, F1 0,29). Concordam em 19h07 e 19h23 (F1 1,0).
+MAE nos 3 ciclos completos (19h23 tem só 3 vistas e não entra no total):
+
+| Método | 18h23 (3) | 18h55 (3) | 19h07 (1) | MAE |
+|---|---|---|---|---|
+| YOLO antes do ajuste | 3 | 4 | 1 | 0,3 |
+| YOLO ajustado | 2 | 5 | 1 | 1,0 |
+| Qwen3.5-4B sozinho | 4 | 8 | 3 | 2,7 |
+| Qwen3.8-27B sozinho | 0 | 2 | 0 | 1,7 |
+| YOLO + Qwen3.5-4B | 2 | 4 | 1 | 0,7 |
+| YOLO + Qwen3.8-27B | 2 | 4 | 1 | 0,7 |
+
+Com a sala quase vazia, todos ficam a 1 a 3 pessoas do gabarito. O Qwen3.5-4B inventa gente, e o Qwen3.8-27B não vê quase ninguém. Duas das três pessoas de 18h23 e de 18h55 estão cortadas pela borda de cima ou num canto das vistas L, D, E e I.
+
+Na primeira rodada, os anotadores divergiram em 18h23 e 18h55 (3 contra 1 pessoa): só um marcou as cabeças cortadas pela borda. Ficou o gabarito que segue o critério combinado. Cada ciclo ficou com um rótulo só, então a concordância humana não foi medida.
 
 ## Conclusões
 
@@ -181,7 +194,7 @@ Todos os métodos erram de 1 a 3 pessoas por ciclo (MAE de 1,0 a 1,3), menos o Q
 - O teste do YOLO de antes do ajuste foi visto durante o ajuste (uma rodada por versão), embora as escolhas tenham sido feitas só no desenvolvimento.
 - O raio de "mesma pessoa" da deduplicação (0,75) também foi escolhido no desenvolvimento. Ele vale para todos os métodos, mas é mais um parâmetro tirado da mesma reunião do teste.
 - São 2 ciclos de teste; diferenças de uma ou duas pessoas entre métodos estão dentro do ruído.
-- Cada ciclo de teste tem um anotador só. A concordância humana só foi medida em 01/10, onde os anotadores divergem.
+- Cada ciclo tem um anotador só, então não há medida do erro humano. O gabarito é tratado como verdade, sem margem de erro própria.
 - Nenhum ciclo de desenvolvimento tem gente em pé marcada (`E`), então a falha das 20h32 ainda não foi atacada.
 
 ## Como reproduzir
@@ -219,7 +232,7 @@ Cuidados:
 
 Falta antes do pôster:
 
-- Revisar 01/10 18h23 e 18h55 com o critério combinado, para ter uma linha confiável de falsos positivos e de concordância humana.
+- Se der tempo: um segundo anotador em algumas vistas de um ciclo cheio, para medir o erro humano numa sala cheia.
 - Se der tempo: uma segunda reunião rotulada como teste independente (próxima seção).
 
 ## Rodar de novo com mais ciclos

@@ -74,18 +74,21 @@ COUNT_B,R03-S08,0.12,0
 
 ## Gabarito
 
-`evaluation/groundtruth/<run>.csv`, uma linha por assento de `seats.csv`:
+Por pessoa, não por assento ([plano de trabalho](plano-trabalho.md)). Um arquivo por ciclo e por anotador, `evaluation/groundtruth/<run>/<anotador>.json`, escrito pelo [rotulador](../evaluation/annotator/README.md):
 
-```
-id,occupied,note
-R03-S07,1,
-R03-S08,0,objeto
-R07-S11,1,escondido
+```json
+{
+ "format": 1, "run": "20261022_194351", "annotator": "francisco", "image_size": [1920, 1080],
+ "views_done": ["COUNT_A"],
+ "people": [
+  {"id": 1, "standing": false, "uncertain": false,
+   "points": {"COUNT_A": {"x": 812.0, "y": 604.0}, "COUNT_I": {"x": 1204.0, "y": 388.0}}}
+ ],
+ "updated_at": "2026-11-22T17:21:08+00:00"
+}
 ```
 
-- Os rótulos são por assento, então continuam valendo quando B muda a vista responsável por um assento.
-- `note` fica vazio ou nomeia o caso difícil, para que o avaliador agrupe os erros por causa:
-  - `objeto`: bolsa, casaco ou notebook no assento
-  - `escondido`: assento encoberto por quem está na frente
-  - `em-pe`: alguém em pé na frente do assento
-- Só o gabarito do subconjunto de desenvolvimento vai para o repositório, onde C e D o usam para ajustar as trilhas. O das execuções reservadas para teste fica com A, junto com as imagens delas.
+- Cada pessoa tem um ponto no centro da cabeça em cada vista em que aparece. O total do ciclo é o número de pessoas.
+- `standing` marca quem está em pé; `uncertain`, os casos duvidosos.
+- `views_done` lista as vistas que o anotador terminou de conferir. O ciclo está pronto com as 12.
+- Os arquivos só têm coordenadas e vão para o repositório. As imagens não.

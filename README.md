@@ -71,6 +71,7 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `docs/formats.md` | Os formatos de arquivo entre as etapas |
 | `docs/team.md` | Papéis, fases e regras de trabalho da equipe |
 | `occupancy/yolo/` | Etapa 3, trilha YOLO: contagem da sala, com cada pessoa contada uma vez entre as vistas |
+| `evaluation/annotator/` | Rotulador local do gabarito: um ponto por pessoa em cada vista, ligado entre as vistas |
 | `docs/pipeline.excalidraw` | Fonte do esboço. Abra em excalidraw.com para editar e exporte de novo o `pipeline.png` |
 | `snapshots/` | Saída das capturas (fora do git) |
 | `CLAUDE.md` | Contexto do projeto para o Claude Code |

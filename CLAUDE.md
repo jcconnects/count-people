@@ -29,7 +29,7 @@ Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnect
 ## Fatos da câmera que pegam
 
 - Encontre presets pelo nome exato, `^COUNT_[A-Z]$`, via `ReqGetPreset`; nunca fixe IDs no código (hoje são 34 e 37 a 47).
-- Chame um preset duas vezes, esperando a imagem estabilizar depois de cada chamada, senão ela pode ficar fora de foco. Estável quer dizer que o tamanho do JPEG do snapshot fica dentro de ~2% em três leituras seguidas; estabilizar leva de 3 a mais de 5 s, então não use esperas fixas.
+- Chame um preset duas vezes, esperando a imagem estabilizar depois de cada chamada, senão ela pode ficar fora de foco. Estável quer dizer que o tamanho do JPEG do snapshot fica dentro de ~2% em leituras seguidas: duas antes da segunda chamada, que só espera o movimento terminar (`--move-wait`), e três antes do snapshot, que espera também o foco (`--min-wait`). Encurtar a espera antes da segunda chamada (0,2 s com 5% de tolerância) deixou close-ups fora de foco; foco vale mais que velocidade. Estabilizar leva de 3 a mais de 5 s, então não use esperas fixas.
 - Imagens: `GET http://192.168.50.205:2000/snapshot/PROFILE_000`, sem autenticação. Conexões RTSP são derrubadas; não use.
 - Controle: `POST /cmdparse` com as credenciais em base64 em toda requisição. `nResult` 0 é sucesso, -55 é sucesso com aviso de senha padrão, -56 é credencial errada.
 - Rajadas de requisições travam a câmera por ~30 s. Espace as requisições de controle e tente de novo com backoff (`with_retries` em `capture_presets.py`).
@@ -38,7 +38,7 @@ Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnect
 ## Comandos
 
 ```bash
-python3 capture_presets.py [COUNT_A ...] [--recalls N] [--min-wait S] [--max-wait S] [--return-to PRESET]
+python3 capture_presets.py [COUNT_A ...] [--recalls N] [--move-wait S] [--min-wait S] [--max-wait S] [--return-to PRESET]
 ```
 
 ## Convenções

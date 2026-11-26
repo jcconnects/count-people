@@ -42,7 +42,7 @@ python3 capture_presets.py COUNT_A COUNT_F          # só estes
 python3 capture_presets.py --return-to Palcogeral   # deixa a câmera na vista do palco ao terminar
 ```
 
-Uma execução leva cerca de 90 segundos e grava `COUNT_X.jpg` para cada preset, mais um `manifest.json`.
+Uma execução leva cerca de 55 segundos e grava `COUNT_X.jpg` para cada preset, mais um `manifest.json`.
 
 ```bash
 python -m venv .venv                                                    # uma vez

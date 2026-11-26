@@ -62,7 +62,7 @@ Os outros presets da câmera, IDs 0 a 15 (`Palcogeral`, `TRIBUNA`, `MESA`, `PORT
 
 ## Peculiaridades
 
-- **Chame duas vezes para ter foco.** Depois de uma única chamada, a imagem pode ficar fora de foco indefinidamente. Chamar o mesmo preset de novo, com a câmera já na posição, faz ela refocar. `capture_presets.py` faz isso por padrão.
+- **Chame duas vezes para ter foco.** Depois de uma única chamada, a imagem pode ficar fora de foco indefinidamente. Chamar o mesmo preset de novo, com a câmera já na posição, faz ela refocar. Antes dessa segunda chamada basta o movimento terminar (duas leituras estáveis, a partir de 0,5 s; com 0,2 s e 5% de tolerância a segunda chamada saiu cedo demais, e `COUNT_F` e `COUNT_G` ficaram fora de foco na rodada `20261126_201526`, que foi mantida e tem essa nota no `manifest.json`); antes do snapshot, o foco também (três leituras, a partir de 1 s). As leituras vêm a cada 0,2 s. `capture_presets.py` faz isso por padrão e leva ~55 s nas 12 vistas (eram ~90 s com 2 s de espera fixa antes de cada leitura e leituras a cada 0,5 s).
 - **Estabilizar leva de 3 a mais de 5 segundos**, então uma espera fixa não é confiável. Observe o tamanho do JPEG do snapshot: ele cai enquanto a câmera se move, sobe enquanto ela foca e depois fica estável.
 - **Rajadas de requisições travam a câmera** por cerca de 30 segundos. Espace as requisições de controle e tente de novo com backoff. Buscar snapshots duas vezes por segundo não deu problema.
 - **Uma resposta `200` vazia** significa que a câmera travou ou que falta o `wCmdId` do comando. 33 comandos precisam dele, no nível de cima de `CmdData`; a [referência de comandos](command-reference.md) lista quais são.

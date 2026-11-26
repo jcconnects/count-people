@@ -89,13 +89,14 @@ class Camera:
         return image
 
 
-def steady_snapshot(camera, name, min_wait, max_wait, window=3, tolerance=0.02, interval=0.5):
+def steady_snapshot(camera, name, min_wait, max_wait, window=3, tolerance=0.02, interval=0.2):
     """Wait out the move and the autofocus, then return (jpeg, settled).
 
     After a recall the frame blurs (pan/zoom), then autofocus sharpens it. JPEG size tracks that
     detail: it dips, climbs, then holds flat once the image is steady -- which takes anywhere from
     ~3s to over 5s, so a fixed delay is not enough. Accept the frame once `window` snapshots in a
     row agree within `tolerance`; at `max_wait` give up and return the last one, marked unsettled.
+    A snapshot takes ~0.4 s to fetch, so polling every 0.2 s stays under the two per second known to be safe.
     """
     time.sleep(min_wait)
     deadline = time.monotonic() + max_wait - min_wait
@@ -110,14 +111,32 @@ def steady_snapshot(camera, name, min_wait, max_wait, window=3, tolerance=0.02, 
         time.sleep(interval)
 
 
+def recall(camera, preset, recalls, move_wait, min_wait, max_wait):
+    """Recall a preset until it is in place and in focus; return the steady (jpeg, settled) after the last call.
+
+    Recalling again once the camera is in position makes it refocus; the first recall alone can leave
+    the frame soft. Before that repeat the camera only has to stop moving, so the wait is shorter and two
+    matching snapshots are enough (0.2 s with a 5% match, tried on 2026-11-26, refocused too early and
+    left two close-ups soft); the last recall waits for the autofocus too.
+    """
+    name = preset["PresetName"]
+    for _ in range(recalls - 1):
+        with_retries(lambda: camera.goto(preset), f"recall {name}")
+        steady_snapshot(camera, name, move_wait, max_wait, window=2)
+    with_retries(lambda: camera.goto(preset), f"recall {name}")
+    return steady_snapshot(camera, name, min_wait, max_wait)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Snapshot every COUNT_<letter> preset on the auditorium camera.")
     parser.add_argument("names", nargs="*", help="only these presets, e.g. COUNT_A COUNT_F (default: all COUNT_<letter>)")
     parser.add_argument("--host", default="192.168.50.205")
     parser.add_argument("--user", default=os.environ.get("CAMERA_USER", "admin"))
     parser.add_argument("--password", default=os.environ.get("CAMERA_PASSWORD", "admin"))
-    parser.add_argument("--min-wait", type=float, default=2.0,
-                        help="seconds after a recall before checking for a steady image (default: 2)")
+    parser.add_argument("--move-wait", type=float, default=0.5,
+                        help="seconds after a recall before checking that the move ended, before the refocus recall (default: 0.5)")
+    parser.add_argument("--min-wait", type=float, default=1.0,
+                        help="seconds after the last recall before checking for a steady, focused image (default: 1)")
     parser.add_argument("--max-wait", type=float, default=20.0,
                         help="give up waiting for a steady image after this many seconds (default: 20)")
     parser.add_argument("--recalls", type=int, default=2,
@@ -158,11 +177,7 @@ def main():
         name = preset["PresetName"]
         started = time.monotonic()
         try:
-            # Recalling again once the camera is in position makes it refocus; the first recall
-            # alone can leave the frame soft. Each recall waits for a steady image before the next.
-            for _ in range(args.recalls):
-                with_retries(lambda: camera.goto(preset), f"recall {name}")
-                image, settled = steady_snapshot(camera, name, args.min_wait, args.max_wait)
+            image, settled = recall(camera, preset, args.recalls, args.move_wait, args.min_wait, args.max_wait)
         except (RuntimeError, CameraError) as err:
             print(f"  {name:<8} FAILED  {err}", file=sys.stderr)
             failed.append(name)

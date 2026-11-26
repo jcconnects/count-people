@@ -21,10 +21,13 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from ultralytics import YOLO
+from ultralytics import YOLO, settings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # occupancy/, for dedup.py
 from dedup import DETECTIONS_FILE, Detection, write_detections  # noqa: E402
+
+# Ultralytics sends usage analytics by default; nothing about these runs leaves the machine. Persists per user.
+settings.update({"sync": False})
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IMAGES_ROOT = REPO_ROOT / "snapshots"  # where capture_presets.py writes

@@ -123,13 +123,19 @@ def main():
               f"{row['detections_all_views']:>9} {row['busiest_single_view']:>7} {row['people_reverse_priority']:>7}")
 
     args.out.mkdir(parents=True, exist_ok=True)
+    summary = args.out / "room_counts.csv"
+    if summary.exists():  # keep the runs not counted this time
+        counted = {row["run"] for row in rows}
+        with open(summary, newline="", encoding="utf-8") as file:
+            rows += [row for row in csv.DictReader(file) if row["run"] not in counted]
+    rows.sort(key=lambda row: row["run"])
     fields = list(dict.fromkeys(key for row in rows for key in row))  # partial runs lack some views
-    with open(args.out / "room_counts.csv", "w", newline="", encoding="utf-8") as file:
+    with open(summary, "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
     print(f"\npeople = each person once; all views = plain sum; reverse = same rule, least zoomed view first")
-    print(f"CSV: {args.out / 'room_counts.csv'}")
+    print(f"CSV: {summary}")
 
 
 if __name__ == "__main__":

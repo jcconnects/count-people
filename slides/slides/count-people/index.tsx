@@ -930,3 +930,26 @@ export default [
   GenAI,
   Closing,
 ] satisfies Page[];
+
+// Speaker notes, index-aligned with the page array above (undefined = page without notes).
+export const notes: (string | undefined)[] = [
+  undefined, // Cover
+  undefined, // Problem
+  undefined, // Camera
+  `A ideia que destrava tudo: a câmera não anda, só gira e dá zoom em torno do próprio centro.
+Por isso não existe paralaxe, e uma matriz 3×3 leva qualquer pixel de uma vista ao mesmo ponto da sala na outra, em qualquer profundidade.
+Não lemos nada da câmera: estimamos a matriz das próprias fotos, com SIFT e RANSAC.
+O truque foi somar os casamentos dos 7 ciclos. Parede e cadeira casam em todos; quem se mexeu, em um só. Com um ciclo, metade dos pares era instável.
+Conferência sem gabarito: a mesma pessoa projetada cai a 4 a 6 px dela mesma na outra vista.`, // Homography
+  undefined, // Pipeline
+  `Aqui as 12 vistas viram um número só.
+Cada pessoa tem um ponto-âncora, o meio dos ombros no YOLO. Só esse ponto é projetado, porque a caixa muda de forma entre ângulos.
+Se ele cai perto de uma detecção da outra vista, é a mesma pessoa, e quem conta é a vista mais ampliada que também a viu.
+Se essa vista não a viu, por oclusão, conta quem viu. Assim ninguém some na passagem.
+Sem isso, somar as vistas contava quase metade das pessoas duas vezes.`, // Dedup
+  undefined, // GroundTruth
+  `Começo pelo YOLO, o detector convolucional: YOLO26m-pose pré-treinado, sem nenhum treino nosso. Roda local numa GPU de 6 GB.
+Olha cada vista inteira e em blocos, porque no fundo da sala uma pessoa tem 40 a 80 px.
+A primeira versão contava a mais: caixas repetidas e pedaços de corpo cortados pela borda. Exigir um ponto do rosto e descartar o que o bloco corta resolveu; no desenvolvimento, o erro médio caiu de 7 para 1 pessoa por ciclo.
+Os outros dois experimentos só trocam esta etapa; deduplicação e avaliação são as mesmas.`, // Experiments
+];

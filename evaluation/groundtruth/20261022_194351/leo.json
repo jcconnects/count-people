@@ -1,0 +1,1597 @@
+{
+ "format": 1,
+ "run": "20261022_194351",
+ "annotator": "leo",
+ "image_size": [
+  1920,
+  1080
+ ],
+ "views_done": [
+  "COUNT_A",
+  "COUNT_B",
+  "COUNT_C",
+  "COUNT_D",
+  "COUNT_E",
+  "COUNT_F",
+  "COUNT_G",
+  "COUNT_H",
+  "COUNT_I",
+  "COUNT_J",
+  "COUNT_K",
+  "COUNT_L"
+ ],
+ "people": [
+  {
+   "id": 1,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 661.0,
+     "y": 289.8
+    }
+   }
+  },
+  {
+   "id": 2,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 851.4,
+     "y": 291.1
+    }
+   }
+  },
+  {
+   "id": 3,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1108.1,
+     "y": 408.8
+    },
+    "COUNT_I": {
+     "x": 499.4,
+     "y": 91.9
+    }
+   }
+  },
+  {
+   "id": 4,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1189.5,
+     "y": 427.6
+    },
+    "COUNT_I": {
+     "x": 587.1,
+     "y": 104.5
+    }
+   }
+  },
+  {
+   "id": 5,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1291.0,
+     "y": 432.6
+    },
+    "COUNT_I": {
+     "x": 686.0,
+     "y": 104.5
+    }
+   }
+  },
+  {
+   "id": 6,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1500.1,
+     "y": 494.0
+    },
+    "COUNT_I": {
+     "x": 895.2,
+     "y": 142.0
+    }
+   }
+  },
+  {
+   "id": 7,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1572.8,
+     "y": 470.2
+    },
+    "COUNT_I": {
+     "x": 972.8,
+     "y": 117.0
+    }
+   }
+  },
+  {
+   "id": 8,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1572.8,
+     "y": 422.6
+    },
+    "COUNT_I": {
+     "x": 955.3,
+     "y": 79.4
+    }
+   }
+  },
+  {
+   "id": 9,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1624.1,
+     "y": 405.0
+    },
+    "COUNT_I": {
+     "x": 1017.9,
+     "y": 56.9
+    }
+   }
+  },
+  {
+   "id": 10,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1786.9,
+     "y": 396.3
+    },
+    "COUNT_I": {
+     "x": 1169.5,
+     "y": 38.1
+    }
+   }
+  },
+  {
+   "id": 11,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1850.8,
+     "y": 739.5
+    },
+    "COUNT_I": {
+     "x": 1235.9,
+     "y": 351.2
+    },
+    "COUNT_J": {
+     "x": 102.4,
+     "y": 570.4
+    }
+   }
+  },
+  {
+   "id": 12,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1622.9,
+     "y": 733.2
+    },
+    "COUNT_I": {
+     "x": 1011.7,
+     "y": 387.5
+    }
+   }
+  },
+  {
+   "id": 13,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1386.1,
+     "y": 640.5
+    },
+    "COUNT_I": {
+     "x": 805.0,
+     "y": 302.3
+    }
+   }
+  },
+  {
+   "id": 14,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1109.4,
+     "y": 564.1
+    },
+    "COUNT_I": {
+     "x": 509.4,
+     "y": 251.0
+    }
+   }
+  },
+  {
+   "id": 15,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1014.2,
+     "y": 718.2
+    },
+    "COUNT_I": {
+     "x": 436.8,
+     "y": 426.3
+    }
+   }
+  },
+  {
+   "id": 16,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 773.7,
+     "y": 643.0
+    },
+    "COUNT_I": {
+     "x": 147.5,
+     "y": 362.5
+    }
+   }
+  },
+  {
+   "id": 17,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 572.1,
+     "y": 546.6
+    }
+   }
+  },
+  {
+   "id": 18,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 503.2,
+     "y": 623.0
+    }
+   }
+  },
+  {
+   "id": 19,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 34.8,
+     "y": 800.8
+    }
+   }
+  },
+  {
+   "id": 20,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 821.3,
+     "y": 971.2
+    },
+    "COUNT_I": {
+     "x": 280.2,
+     "y": 689.4
+    }
+   }
+  },
+  {
+   "id": 21,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1399.9,
+     "y": 989.9
+    }
+   }
+  },
+  {
+   "id": 22,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 1632.9,
+     "y": 873.5
+    },
+    "COUNT_I": {
+     "x": 1046.7,
+     "y": 504.0
+    }
+   }
+  },
+  {
+   "id": 23,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_B": {
+     "x": 774.3,
+     "y": 117.7
+    }
+   }
+  },
+  {
+   "id": 24,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_B": {
+     "x": 866.5,
+     "y": 204.3
+    }
+   }
+  },
+  {
+   "id": 25,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_B": {
+     "x": 1404.0,
+     "y": 431.1
+    }
+   }
+  },
+  {
+   "id": 26,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_B": {
+     "x": 313.8,
+     "y": 212.6
+    }
+   }
+  },
+  {
+   "id": 27,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_B": {
+     "x": 1362.7,
+     "y": 832.6
+    },
+    "COUNT_H": {
+     "x": 38.5,
+     "y": 487.7
+    }
+   }
+  },
+  {
+   "id": 28,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_C": {
+     "x": 1277.2,
+     "y": 40.6
+    }
+   }
+  },
+  {
+   "id": 29,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_C": {
+     "x": 1242.1,
+     "y": 130.8
+    }
+   }
+  },
+  {
+   "id": 30,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_C": {
+     "x": 1165.7,
+     "y": 264.8
+    }
+   }
+  },
+  {
+   "id": 31,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_C": {
+     "x": 1709.3,
+     "y": 907.3
+    }
+   }
+  },
+  {
+   "id": 32,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_C": {
+     "x": 324.1,
+     "y": 152.1
+    }
+   }
+  },
+  {
+   "id": 33,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 890.2,
+     "y": 452.6
+    },
+    "COUNT_E": {
+     "x": 1225.8,
+     "y": 402.5
+    }
+   }
+  },
+  {
+   "id": 34,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 1220.8,
+     "y": 440.1
+    },
+    "COUNT_E": {
+     "x": 1607.8,
+     "y": 500.2
+    }
+   }
+  },
+  {
+   "id": 35,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 1741.8,
+     "y": 119.5
+    }
+   }
+  },
+  {
+   "id": 36,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 1554.0,
+     "y": 180.9
+    }
+   }
+  },
+  {
+   "id": 37,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 1071.8,
+     "y": 195.9
+    },
+    "COUNT_E": {
+     "x": 1520.2,
+     "y": 204.7
+    }
+   }
+  },
+  {
+   "id": 38,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 792.5,
+     "y": 213.4
+    },
+    "COUNT_E": {
+     "x": 1225.8,
+     "y": 157.1
+    }
+   }
+  },
+  {
+   "id": 41,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 142.5,
+     "y": 259.8
+    },
+    "COUNT_E": {
+     "x": 583.3,
+     "y": 149.5
+    }
+   }
+  },
+  {
+   "id": 42,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 471.9,
+     "y": 229.7
+    },
+    "COUNT_E": {
+     "x": 886.4,
+     "y": 149.5
+    }
+   }
+  },
+  {
+   "id": 43,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_D": {
+     "x": 503.2,
+     "y": 991.2
+    },
+    "COUNT_E": {
+     "x": 795.0,
+     "y": 899.8
+    },
+    "COUNT_F": {
+     "x": 925.2,
+     "y": 89.4
+    }
+   }
+  },
+  {
+   "id": 44,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_E": {
+     "x": 168.8,
+     "y": 448.9
+    }
+   }
+  },
+  {
+   "id": 48,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_E": {
+     "x": 912.7,
+     "y": 14.3
+    },
+    "COUNT_D": {
+     "x": 464.3,
+     "y": 55.6
+    }
+   }
+  },
+  {
+   "id": 49,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_E": {
+     "x": 689.8,
+     "y": 14.3
+    },
+    "COUNT_D": {
+     "x": 228.9,
+     "y": 88.2
+    }
+   }
+  },
+  {
+   "id": 50,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_E": {
+     "x": 434.3,
+     "y": 13.0
+    }
+   }
+  },
+  {
+   "id": 52,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_F": {
+     "x": 1465.0,
+     "y": 962.4
+    }
+   }
+  },
+  {
+   "id": 53,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_G": {
+     "x": 1005.4,
+     "y": 387.5
+    }
+   }
+  },
+  {
+   "id": 54,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_G": {
+     "x": 1530.2,
+     "y": 314.9
+    }
+   }
+  },
+  {
+   "id": 56,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_H": {
+     "x": 496.9,
+     "y": 36.8
+    }
+   }
+  },
+  {
+   "id": 57,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_H": {
+     "x": 1294.7,
+     "y": 40.6
+    }
+   }
+  },
+  {
+   "id": 58,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_H": {
+     "x": 1885.9,
+     "y": 333.7
+    }
+   }
+  },
+  {
+   "id": 60,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1293.5,
+     "y": 954.9
+    }
+   }
+  },
+  {
+   "id": 61,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 857.6,
+     "y": 634.2
+    }
+   }
+  },
+  {
+   "id": 62,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 496.9,
+     "y": 954.9
+    }
+   }
+  },
+  {
+   "id": 63,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1363.6,
+     "y": 38.1
+    },
+    "COUNT_J": {
+     "x": 178.8,
+     "y": 227.2
+    }
+   }
+  },
+  {
+   "id": 64,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1731.8,
+     "y": 38.1
+    },
+    "COUNT_J": {
+     "x": 544.5,
+     "y": 189.6
+    }
+   }
+  },
+  {
+   "id": 65,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1803.2,
+     "y": 31.8
+    },
+    "COUNT_J": {
+     "x": 600.9,
+     "y": 179.6
+    }
+   }
+  },
+  {
+   "id": 66,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1904.7,
+     "y": 35.6
+    },
+    "COUNT_J": {
+     "x": 672.3,
+     "y": 173.3
+    }
+   }
+  },
+  {
+   "id": 67,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1852.1,
+     "y": 145.8
+    },
+    "COUNT_J": {
+     "x": 671.0,
+     "y": 286.1
+    }
+   }
+  },
+  {
+   "id": 68,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1863.3,
+     "y": 215.9
+    },
+    "COUNT_J": {
+     "x": 687.3,
+     "y": 348.7
+    }
+   }
+  },
+  {
+   "id": 69,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1726.8,
+     "y": 234.7
+    },
+    "COUNT_J": {
+     "x": 568.3,
+     "y": 387.5
+    }
+   }
+  },
+  {
+   "id": 70,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_I": {
+     "x": 1595.3,
+     "y": 249.7
+    },
+    "COUNT_J": {
+     "x": 444.3,
+     "y": 400.0
+    }
+   }
+  },
+  {
+   "id": 71,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 319.1,
+     "y": 789.5
+    },
+    "COUNT_I": {
+     "x": 1401.2,
+     "y": 601.7
+    }
+   }
+  },
+  {
+   "id": 72,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 727.4,
+     "y": 215.9
+    }
+   }
+  },
+  {
+   "id": 73,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 786.2,
+     "y": 172.1
+    }
+   }
+  },
+  {
+   "id": 74,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 850.1,
+     "y": 179.6
+    }
+   }
+  },
+  {
+   "id": 75,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1010.4,
+     "y": 195.9
+    }
+   }
+  },
+  {
+   "id": 76,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1039.2,
+     "y": 213.4
+    }
+   }
+  },
+  {
+   "id": 77,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 946.5,
+     "y": 210.9
+    }
+   }
+  },
+  {
+   "id": 78,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 880.2,
+     "y": 231.0
+    }
+   }
+  },
+  {
+   "id": 79,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 802.5,
+     "y": 236.0
+    }
+   }
+  },
+  {
+   "id": 80,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 749.9,
+     "y": 276.0
+    }
+   }
+  },
+  {
+   "id": 81,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 786.2,
+     "y": 334.9
+    }
+   }
+  },
+  {
+   "id": 82,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 807.5,
+     "y": 401.3
+    }
+   }
+  },
+  {
+   "id": 83,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 840.1,
+     "y": 476.4
+    }
+   }
+  },
+  {
+   "id": 84,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1038.0,
+     "y": 376.2
+    }
+   }
+  },
+  {
+   "id": 85,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 904.0,
+     "y": 313.6
+    }
+   }
+  },
+  {
+   "id": 86,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1030.5,
+     "y": 268.5
+    }
+   }
+  },
+  {
+   "id": 87,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1093.1,
+     "y": 277.3
+    }
+   }
+  },
+  {
+   "id": 88,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1536.4,
+     "y": 329.9
+    }
+   }
+  },
+  {
+   "id": 89,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1600.3,
+     "y": 293.6
+    }
+   }
+  },
+  {
+   "id": 90,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1061.8,
+     "y": 625.5
+    }
+   }
+  },
+  {
+   "id": 91,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1525.2,
+     "y": 653.0
+    }
+   }
+  },
+  {
+   "id": 93,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1898.4,
+     "y": 701.9
+    },
+    "COUNT_K": {
+     "x": 285.2,
+     "y": 446.4
+    }
+   }
+  },
+  {
+   "id": 94,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1719.3,
+     "y": 363.7
+    }
+   }
+  },
+  {
+   "id": 95,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_J": {
+     "x": 1660.4,
+     "y": 388.8
+    }
+   }
+  },
+  {
+   "id": 96,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 676.0,
+     "y": 478.9
+    }
+   }
+  },
+  {
+   "id": 97,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 686.0,
+     "y": 353.7
+    }
+   }
+  },
+  {
+   "id": 98,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 642.2,
+     "y": 246.0
+    }
+   }
+  },
+  {
+   "id": 99,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 682.3,
+     "y": 168.3
+    }
+   }
+  },
+  {
+   "id": 100,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 666.0,
+     "y": 107.0
+    }
+   }
+  },
+  {
+   "id": 101,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 466.8,
+     "y": 135.8
+    }
+   }
+  },
+  {
+   "id": 102,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 480.6,
+     "y": 115.7
+    }
+   }
+  },
+  {
+   "id": 104,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 222.6,
+     "y": 159.6
+    }
+   }
+  },
+  {
+   "id": 105,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 295.3,
+     "y": 105.7
+    }
+   }
+  },
+  {
+   "id": 134,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 1844.5,
+     "y": 941.1
+    }
+   }
+  },
+  {
+   "id": 135,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 1493.9,
+     "y": 1052.6
+    }
+   }
+  },
+  {
+   "id": 136,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 866.4,
+     "y": 492.7
+    },
+    "COUNT_K": {
+     "x": 1577.8,
+     "y": 532.8
+    }
+   }
+  },
+  {
+   "id": 137,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1472.6,
+     "y": 438.9
+    },
+    "COUNT_L": {
+     "x": 732.4,
+     "y": 411.3
+    }
+   }
+  },
+  {
+   "id": 138,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1334.8,
+     "y": 313.6
+    },
+    "COUNT_L": {
+     "x": 587.1,
+     "y": 322.4
+    }
+   }
+  },
+  {
+   "id": 139,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1031.7,
+     "y": 334.9
+    },
+    "COUNT_L": {
+     "x": 290.3,
+     "y": 383.8
+    }
+   }
+  },
+  {
+   "id": 140,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 992.9,
+     "y": 268.5
+    },
+    "COUNT_L": {
+     "x": 222.6,
+     "y": 322.4
+    }
+   }
+  },
+  {
+   "id": 141,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 138.7,
+     "y": 159.6
+    },
+    "COUNT_K": {
+     "x": 927.7,
+     "y": 109.5
+    }
+   }
+  },
+  {
+   "id": 142,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 924.0,
+     "y": 55.6
+    },
+    "COUNT_L": {
+     "x": 137.5,
+     "y": 120.7
+    }
+   }
+  },
+  {
+   "id": 143,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 345.4,
+     "y": 95.7
+    },
+    "COUNT_K": {
+     "x": 1173.2,
+     "y": 66.9
+    }
+   }
+  },
+  {
+   "id": 144,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1148.2,
+     "y": 94.4
+    },
+    "COUNT_L": {
+     "x": 370.4,
+     "y": 119.5
+    }
+   }
+  },
+  {
+   "id": 145,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 414.2,
+     "y": 163.3
+    },
+    "COUNT_K": {
+     "x": 1168.2,
+     "y": 142.0
+    }
+   }
+  },
+  {
+   "id": 146,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 600.9,
+     "y": 90.7
+    },
+    "COUNT_K": {
+     "x": 1372.4,
+     "y": 90.7
+    }
+   }
+  },
+  {
+   "id": 147,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1397.4,
+     "y": 138.3
+    },
+    "COUNT_L": {
+     "x": 630.9,
+     "y": 140.8
+    }
+   }
+  },
+  {
+   "id": 148,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 686.0,
+     "y": 165.8
+    },
+    "COUNT_K": {
+     "x": 1443.8,
+     "y": 172.1
+    }
+   }
+  },
+  {
+   "id": 149,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1500.1,
+     "y": 215.9
+    },
+    "COUNT_L": {
+     "x": 744.9,
+     "y": 193.4
+    }
+   }
+  },
+  {
+   "id": 150,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 972.8,
+     "y": 326.1
+    },
+    "COUNT_K": {
+     "x": 1710.5,
+     "y": 370.0
+    }
+   }
+  },
+  {
+   "id": 151,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1795.7,
+     "y": 480.2
+    },
+    "COUNT_L": {
+     "x": 1059.3,
+     "y": 416.3
+    }
+   }
+  },
+  {
+   "id": 152,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1555.2,
+     "y": 102.0
+    },
+    "COUNT_L": {
+     "x": 781.2,
+     "y": 80.7
+    }
+   }
+  },
+  {
+   "id": 153,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 906.5,
+     "y": 134.5
+    },
+    "COUNT_K": {
+     "x": 1674.2,
+     "y": 173.3
+    }
+   }
+  },
+  {
+   "id": 154,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1743.1,
+     "y": 224.7
+    },
+    "COUNT_L": {
+     "x": 967.8,
+     "y": 179.6
+    }
+   }
+  },
+  {
+   "id": 155,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_K": {
+     "x": 1817.0,
+     "y": 269.8
+    },
+    "COUNT_L": {
+     "x": 1043.0,
+     "y": 213.4
+    }
+   }
+  },
+  {
+   "id": 156,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 1244.6,
+     "y": 198.4
+    }
+   }
+  },
+  {
+   "id": 157,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 1348.6,
+     "y": 234.7
+    }
+   }
+  },
+  {
+   "id": 158,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 1545.2,
+     "y": 323.6
+    }
+   }
+  },
+  {
+   "id": 159,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_L": {
+     "x": 1507.6,
+     "y": 401.3
+    },
+    "COUNT_J": {
+     "x": 1739.3,
+     "y": 849.7
+    },
+    "COUNT_K": {
+     "x": 151.2,
+     "y": 633.0
+    }
+   }
+  }
+ ],
+ "updated_at": "2026-11-22T18:04:09+00:00"
+}

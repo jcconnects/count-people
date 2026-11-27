@@ -1,37 +1,82 @@
 # count-people
 
-Conta quantas pessoas estão sentadas no auditório durante uma reunião, a partir de snapshots da câmera PTZ da sala.
+Conta quantas pessoas estão no auditório durante uma reunião, a partir de snapshots da câmera PTZ da sala, sem contar duas vezes quem aparece em mais de uma vista. Compara um detector convolucional (YOLO) com modelos multimodais (Qwen) na mesma tarefa, sozinhos e combinados.
 
-![Esboço do pipeline](docs/pipeline.png)
+Trabalho final da disciplina Visão Computacional (INE410159, UFSC), semestre 2026.2.
 
 ## Pipeline
 
-O esboço acima é o plano. Todas as etapas trabalham sobre as mesmas doze vistas fixas da câmera: os presets `COUNT_A` a `COUNT_L`.
+Plano v2 (2026-11-22). Todas as etapas trabalham sobre as mesmas doze vistas fixas da câmera: os presets `COUNT_A` a `COUNT_L`.
+
+```
+12 imagens ─► detecção (intercambiável) ─► detections.csv ─► deduplicação ─► total
+```
 
 | Etapa | O que faz | Situação |
 |---|---|---|
 | 1. Pegar imagens | Passa a câmera por cada preset `COUNT_` e salva um snapshot de cada um | Pronta: `capture_presets.py` |
-| 2. Mapa de cadeiras (*processar imagens e delimitar cada cadeira*) | Marca a região de cada cadeira numa imagem do auditório vazio, em cada vista | Não iniciada |
-| 3. Ocupação (*decidir se cada cadeira está ocupada*) | Decide, para cada região de cadeira, se há alguém sentado, com duas trilhas de IA: um detector YOLO e um modelo multimodal pequeno, os dois rodando na GPU da equipe | Em andamento: contagem da sala com YOLO, sem mapa, em [`occupancy/yolo/`](occupancy/yolo/README.md) |
+| 2. Detecção | Acha as pessoas em cada vista. Três experimentos: YOLO, Qwen sozinho e YOLO + Qwen | Feita: [`occupancy/yolo/`](occupancy/yolo/README.md) e `occupancy/multimodal/` |
+| 3. Deduplicação | Conta cada pessoa uma vez, com as homografias entre vistas | Pronta: `occupancy/dedup.py` |
+| 4. Avaliação | Compara cada experimento com o gabarito por pessoa | Feita: 8 ciclos rotulados e teste rodado uma vez, com `evaluation/` |
 
-Entradas, saídas, abordagens candidatas e os problemas já vistos em capturas reais: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
+Detalhes das etapas, métricas e decisões: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
+
+## Resultados
+
+Nos dois ciclos de teste (reunião de 22/10, 20h27 e 20h32, ~125 pessoas cada), com tudo escolhido antes nos ciclos de desenvolvimento:
+
+| Método | Erro médio no total (MAE) | F1 por imagem |
+|---|---|---|
+| Soma das 12 vistas do YOLO ajustado, sem deduplicar | 55,0 | – |
+| YOLO antes do ajuste | 14,5 | 0,87 |
+| YOLO ajustado | 6,0 | 0,92 |
+| Qwen3.5-4B sozinho | 64,5 | 0,67 |
+| Qwen3.8-27B sozinho | 25,5 | 0,72 |
+| YOLO + Qwen3.5-4B | 5,0 | 0,92 |
+| YOLO + Qwen3.8-27B | 5,5 | 0,92 |
+
+- A deduplicação entre vistas é o que mais pesa: somar as vistas erra por ~55 pessoas, e contar cada pessoa uma vez leva o erro a ~6.
+- O YOLO ajustado é o melhor custo-benefício. O Qwen sozinho perde para ele, e YOLO + Qwen empata com ele.
+- O erro que sobra é gente em pé: às 20h32, com 28 pessoas em pé, os métodos com YOLO deixam de contar 20 a 22 pessoas.
+- Desenvolvimento e teste vêm da mesma reunião, então o teste é otimista para outras reuniões.
+
+Configurações, tabelas completas, limitações e como reproduzir: [docs/experimentos.md](docs/experimentos.md). Em 26/11 foram capturados mais 13 ciclos de outra reunião, ainda sem gabarito; as contagens do YOLO estão em `results/yolo/room_counts.csv`.
+
+## Modelos
+
+Nenhuma rede foi treinada pela equipe; todas são pré-treinadas e públicas.
+
+| Modelo | Uso | Onde está |
+|---|---|---|
+| YOLO26m-pose (Ultralytics 8.4), pré-treinado no COCO | Detecta as pessoas, com 17 pontos do corpo | [docs.ultralytics.com/models/yolo26](https://docs.ultralytics.com/models/yolo26/). O `count_people.py` baixa o `yolo26m-pose.pt` na primeira execução, para `occupancy/yolo/weights/` |
+| Qwen3.5-4B e Qwen3.8-27B, em Q4_K_M | Grounding (`ground.py`) e verificação dos recortes do YOLO (`verify.py`) | [`qwen3.5:4b`](https://ollama.com/library/qwen3.5) e [`qwen3.8:27b`](https://ollama.com/library/qwen3.8) na biblioteca do Ollama, servidos pelo Ollama da universidade |
+| Qwen3-VL-4B-Instruct, em 4 bits | Primeira tentativa, na GPU local, abandonada por levar ~50 min por ciclo | [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) no Hugging Face |
+
+## Uso de IA generativa
+
+A disciplina pede que o uso de IA generativa seja declarado. A equipe usou o Claude Code (Anthropic), com os modelos Claude Opus 5.5 e Claude Sonnet 5.5, para:
+
+- escrever e revisar código: captura, deduplicação, avaliação, rotulador, ajustes do YOLO e cliente do Ollama;
+- levantar os comandos da câmera ([docs/command-reference.md](docs/command-reference.md));
+- redigir a documentação e as mensagens de commit;
+- montar os esqueletos do relatório, do pôster e dos slides.
+
+O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md) e nos READMEs das pastas. Os prompts usados estão no relatório.
 
 ## Equipe
 
-Quatro papéis, um por pessoa. Cada papel cuida das próprias pastas e entrega um tipo de arquivo, e os outros trabalham a partir do formato desse arquivo.
-
-| Papel | Responsável | Entrega |
+| Integrante | GitHub | Principais contribuições |
 |---|---|---|
-| A · Captura e avaliação | @jcconnects | Referências vazias, imagens de reunião, gabarito, avaliação e contagem final |
-| B · Mapa de cadeiras | a definir | `chairmap/` |
-| C · Trilha YOLO | a definir | `results/<run>/yolo.csv` |
-| D · Trilha multimodal | a definir | `results/<run>/multimodal.csv` |
+| Anderson Simioni Assunção | [@andersonsimioni](https://github.com/andersonsimioni) | Primeira versão da trilha YOLO: detecção, calibração das vistas e `viewer.py` |
+| Francisco Bortolanza | [@franciscobortolanza](https://github.com/franciscobortolanza) | Rotulador, gabarito, experimentos multimodais e documentação dos resultados |
+| João Pedro Schmidt Cordeiro | [@jcconnects](https://github.com/jcconnects) | Câmera e captura (`capture_presets.py`, `docs/camera.md`) e as capturas das reuniões |
+| Leonardo Fonseca Franchini | [@Leoffran](https://github.com/Leoffran) | Plano v2, deduplicação, ajuste do YOLO e gabarito |
 
-As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues), com uma label por papel e um milestone por fase, e no [quadro do projeto](https://github.com/users/jcconnects/projects/1). Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md).
+Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md). As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues) e no [quadro do projeto](https://github.com/users/jcconnects/projects/1).
 
 ## Início rápido
 
-A captura precisa de Python 3 (sem pacotes) e de uma máquina na rede do auditório. A etapa 2 só precisa das imagens capturadas; a etapa 3 precisa delas e de uma GPU local, onde os modelos rodam.
+A captura, a deduplicação e o avaliador precisam só de Python 3, sem pacotes. O rotulador precisa também de Node 18+ e de alguns pacotes ([evaluation/annotator/README.md](evaluation/annotator/README.md)). O YOLO roda na máquina local, com GPU ou só CPU; o Qwen, num servidor Ollama (`OLLAMA_URL` no `.env`).
 
 ```bash
 python3 capture_presets.py                          # todos os presets COUNT_ -> snapshots/<timestamp>/
@@ -39,7 +84,36 @@ python3 capture_presets.py COUNT_A COUNT_F          # só estes
 python3 capture_presets.py --return-to Palcogeral   # deixa a câmera na vista do palco ao terminar
 ```
 
-Uma execução leva cerca de 90 segundos e grava `COUNT_X.jpg` para cada preset, mais um `manifest.json`.
+Uma execução leva cerca de 55 segundos e grava `COUNT_X.jpg` para cada preset, mais um `manifest.json`.
+
+```bash
+python -m venv .venv                                                    # uma vez
+.venv/Scripts/python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+.venv/Scripts/python -m pip install -r occupancy/yolo/requirements.txt -r occupancy/multimodal/requirements.txt
+
+.venv/Scripts/python -X utf8 occupancy/yolo/count_room.py               # YOLO: detecta e conta cada ciclo
+python evaluation/annotator/backend/app.py                               # gabarito, no navegador (veja evaluation/annotator/README.md)
+python -X utf8 evaluation/evaluate.py results/yolo                       # avaliação nos ciclos de desenvolvimento
+```
+
+No Linux e no macOS, use `.venv/bin/python` no lugar de `.venv/Scripts/python`; no macOS, instale o `torch` sem o `--index-url`, que é o de CUDA. Os comandos dos três experimentos estão em [docs/experimentos.md](docs/experimentos.md#como-reproduzir).
+
+O relatório e o pôster são escritos em [Typst](https://typst.app), e as tabelas e os gráficos saem direto dos CSVs de `results/`:
+
+```bash
+typst compile --root . --font-path report/fonts report/relatorio.typ   # -> report/relatorio.pdf
+typst compile --root . --font-path report/fonts report/poster.typ      # pôster A1 -> report/poster.pdf
+```
+
+Com `typst watch` no lugar de `compile`, o PDF é refeito a cada vez que o arquivo é salvo.
+
+Os slides são feitos com o [open-slide](https://open-slide.dev), em React, no deck `slides/slides/count-people/`. Precisam do Node 20.19+ ou 22.12+:
+
+```bash
+cd slides && npm install && npm run dev   # edita e apresenta no navegador
+```
+
+A exportação para PPTX ou PDF é pelo ícone de download na barra de cima do deck.
 
 ## Antes de mover a câmera
 
@@ -56,8 +130,9 @@ Detalhes da câmera: [docs/camera.md](docs/camera.md).
 Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os torna dados pessoais pela LGPD.
 
 - `snapshots/` fica fora do git. Compartilhe capturas pelo armazenamento privado da equipe, nunca pelo repositório.
+- Do dataset, o repositório traz só coordenadas: o gabarito (`evaluation/groundtruth/`) e as detecções de cada método (`results/`). As imagens não são publicadas.
 - O produto final é uma contagem por reunião. Não guarde imagens de reunião por mais tempo do que a análise exige.
-- As imagens são processadas só localmente, na GPU da equipe. Nenhuma vai para API externa de IA.
+- O YOLO roda na máquina da equipe, e o Qwen no servidor Ollama da universidade. Nenhuma imagem vai para API externa de IA, e as estatísticas de uso do Ultralytics ficam desligadas.
 
 ## Repositório
 
@@ -66,11 +141,20 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `capture_presets.py` | Etapa 1: um snapshot por preset `COUNT_` |
 | `docs/camera.md` | A câmera: endpoints, presets, peculiaridades |
 | `docs/command-reference.md` | Todos os comandos que a câmera aceita, com seus parâmetros |
-| `docs/pipeline.md` | As etapas em detalhe |
+| `docs/pipeline.md` | As etapas em detalhe, as métricas e as decisões |
+| `docs/plano-trabalho.md` | Plano v2: experimentos, métricas, situação, pendências e riscos |
 | `docs/yolo-results.md` | Resultados da trilha YOLO: método, números e limitações |
+| `docs/experimentos.md` | Experimentos, configurações, resultados e roteiro do pôster |
 | `docs/formats.md` | Os formatos de arquivo entre as etapas |
 | `docs/team.md` | Papéis, fases e regras de trabalho da equipe |
-| `occupancy/yolo/` | Etapa 3, trilha YOLO: contagem da sala, com cada pessoa contada uma vez entre as vistas |
-| `docs/pipeline.excalidraw` | Fonte do esboço. Abra em excalidraw.com para editar e exporte de novo o `pipeline.png` |
+| `occupancy/yolo/` | Detecção YOLO, calibração das vistas e a interface `viewer.py` |
+| `occupancy/multimodal/` | Detecção com o Qwen: grounding (`ground.py`) e verificação dos recortes do YOLO (`verify.py`) |
+| `occupancy/dedup.py` | Deduplicação entre vistas, comum a todos os métodos |
+| `evaluation/` | Avaliador (`evaluate.py`), divisão dos ciclos e o gabarito |
+| `evaluation/annotator/` | Rotulador local do gabarito: um ponto por pessoa em cada vista, ligado entre as vistas |
+| `results/` | Detecções, contagens e avaliação de cada método, só com coordenadas |
+| `report/` | Relatório e pôster em Typst, com tabelas e gráficos lidos de `results/` |
+| `slides/` | Slides da apresentação, no open-slide |
+| `docs/pipeline.excalidraw` | Fonte do esboço original, de antes do plano v2 |
 | `snapshots/` | Saída das capturas (fora do git) |
 | `CLAUDE.md` | Contexto do projeto para o Claude Code |

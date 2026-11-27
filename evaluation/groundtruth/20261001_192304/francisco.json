@@ -1,0 +1,50 @@
+{
+ "format": 1,
+ "run": "20261001_192304",
+ "annotator": "francisco",
+ "image_size": [
+  1920,
+  1080
+ ],
+ "views_done": [
+  "COUNT_A",
+  "COUNT_B",
+  "COUNT_C"
+ ],
+ "people": [
+  {
+   "id": 1,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 667.0,
+     "y": 286.5
+    }
+   }
+  },
+  {
+   "id": 2,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 759.8,
+     "y": 263.3
+    }
+   }
+  },
+  {
+   "id": 3,
+   "standing": false,
+   "uncertain": false,
+   "points": {
+    "COUNT_A": {
+     "x": 889.5,
+     "y": 266.5
+    }
+   }
+  }
+ ],
+ "updated_at": "2026-11-22T17:55:14+00:00"
+}

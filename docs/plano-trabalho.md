@@ -1,0 +1,200 @@
+# Plano de Trabalho — Contador de Pessoas no Auditório (v2, enxuto)
+
+Atualizado em 22/11/2026 · Francisco e Leonardo
+
+Substitui a v1 de 13/11/2026, que deduplicava pelo mapa de assentos. A v2 deduplica por pessoa, com as homografias entre vistas que já estão implementadas em `occupancy/yolo/`, e põe o gabarito no caminho crítico.
+
+## Contexto e objetivo
+
+O sistema recebe as 12 imagens de um ciclo da câmera do auditório e devolve o total de pessoas na sala, sem contar duas vezes quem aparece em mais de um preset.
+
+- **Câmera:** PTZ no teto (host 192.168.50.205), 12 presets fixos (`COUNT_A` a `COUNT_L`), capturados em sequência. Um ciclo leva ~90 s.
+- **Sobreposição:** vários presets cobrem a mesma região. Somar as detecções das 12 imagens superconta em ~45%.
+- **Dados:** 7 ciclos completos e 1 parcial (`20261001_192304`, só A–C).
+  - 01/10: 3 ciclos completos com a sala quase vazia (1 a 4 pessoas).
+  - 22/10: 4 ciclos durante uma reunião (YOLO atual: 136 a 148 pessoas).
+- **Pergunta de pesquisa:** comparar YOLO (convolucional) com modelos multimodais baseados em transformer na mesma tarefa, com a mesma deduplicação e a mesma métrica.
+- **Escopo de contagem:** todas as pessoas visíveis na sala, sentadas ou em pé.
+
+## Abordagem
+
+**Deduplicação por pessoa, via homografia entre vistas.** A PTZ só gira e dá zoom em torno do próprio centro óptico. Nesse caso, duas vistas se relacionam por uma homografia que vale para qualquer profundidade (não é uma homografia para o plano do chão). Como os presets se repetem, as matrizes são calibradas uma vez (`calibrate_views.py`, SIFT somado em 7 ciclos + RANSAC).
+
+**Evidência já medida:** 15 pares calibrados com erro mediano de 1,3 a 2,0 px. A mesma pessoa projetada de uma vista para a outra cai a 4–6 px da detecção correspondente. Inverter a regra de prioridade muda o total em no máximo 5%.
+
+**Pipeline (a cada ciclo):**
+
+```
+12 imagens ─► detector (intercambiável) ─► detections.csv ─► deduplicação ─► total
+                 YOLO / Qwen3-VL / YOLO+Qwen     formato comum     homografias
+```
+
+1. **Detectar:** cada método escreve as detecções no formato comum (abaixo). Só esta etapa muda entre os métodos.
+2. **Deduplicar:** projetar o ponto-âncora de cada pessoa nas outras vistas. A pessoa é contada pela vista mais ampliada que também a detectou ali. Se essa vista não a detectou (oclusão), conta quem detectou. Pessoas a menos de 40 px da borda ficam para uma vista que as veja inteiras.
+3. **Contar:** total = número de pessoas que sobram, cada uma contada uma vez.
+
+**Alternativas descartadas:**
+
+| Abordagem | Motivo |
+| --- | --- |
+| Mapa de assentos + união de IDs (v1) | Rotular ~186 assentos à mão em vários presets, sem pré-rotulagem nas vistas de costas. Trava o caminho crítico e acrescenta erros próprios (cadeira vizinha, raio, zonas não-assento). Fica como trabalho futuro. |
+| Stitching / panorama | Perde resolução, corta pessoas nas emendas e duplica quem se mexeu durante os ~90 s do ciclo |
+| Re-ID por aparência | A mesma pessoa de frente (B) e de costas (D/E) gera embeddings diferentes |
+
+## Contrato entre os métodos
+
+Cada método escreve `results/<método>/<run>/detections.csv`, com uma linha por pessoa detectada em cada vista:
+
+```
+view,x1,y1,x2,y2,px,py,score
+COUNT_B,812,604,890,708,851,630,0.93
+COUNT_I,,,,,1204,388,1.00
+```
+
+- `x1..y2`: caixa em pixels da imagem 1920×1080. Fica vazia em métodos que só devolvem pontos (VLM apontando).
+- `px,py`: ponto-âncora, que deve ser o mesmo ponto 3D em todas as vistas. O YOLO-pose usa o meio dos ombros (também no experimento YOLO + multimodal). O VLM usa o ponto que devolve.
+- `score`: de 0 a 1 (1 quando o método não dá confiança).
+
+A deduplicação (`dedup.py`) e o avaliador (`evaluate.py`) leem só esse arquivo. Trocar o método não muda o resto.
+
+## Gabarito
+
+**Unidade:** uma pessoa com ID, com um ponto na cabeça em cada vista em que aparece. Cada pessoa pode receber as marcas `em-pe` e `duvida`.
+
+**Ferramenta:** `evaluation/annotator/` (Vite + React + FastAPI), rodando na máquina de cada anotador e escutando apenas em 127.0.0.1. Nenhuma imagem sai da máquina.
+
+- Clique marca a cabeça; arrastar move; zoom e pan na imagem.
+- **Fantasmas:** cada pessoa já marcada em outra vista aparece projetada (pela homografia) na vista atual, como um círculo vazado. Clicar no fantasma liga o ponto à mesma pessoa.
+- **Ligação automática:** um ponto novo perto de uma projeção já existente entra na mesma pessoa. A tecla `U` desfaz a ligação.
+- Botão "vista conferida" por vista, desfazer (Ctrl+Z) e salvamento automático.
+- Sem pré-preenchimento: tudo é marcado do zero, para o gabarito não herdar os acertos e erros de nenhum dos métodos comparados.
+
+**Arquivo:** `evaluation/groundtruth/<run>/<anotador>.json`
+
+```json
+{
+  "format": 1, "run": "20261022_194351", "annotator": "francisco",
+  "image_size": [1920, 1080],
+  "views_done": ["COUNT_A", "COUNT_B"],
+  "people": [
+    {"id": 1, "standing": false, "uncertain": false,
+     "points": {"COUNT_A": {"x": 812, "y": 604},
+                "COUNT_I": {"x": 1204, "y": 388}}}
+  ]
+}
+```
+
+O arquivo só tem coordenadas e pode ir para o repositório. As imagens continuam fora do git.
+
+**Ciclos a rotular:**
+
+| Ciclo | Uso | Anotadores |
+| --- | --- | --- |
+| 22/10 19h43 | Desenvolvimento | Um. Se houver tempo, um segundo anotador refaz algumas vistas para medir o erro humano. |
+| 22/10 20h01 | Desenvolvimento | Um |
+| 22/10 20h27 | Teste | Um |
+| 22/10 20h32 | Teste (mais gente em pé) | Um |
+| 01/10, 4 ciclos | Teste de falso positivo (sala quase vazia) | Um |
+
+Limiares e parâmetros só são ajustados nos ciclos de desenvolvimento. Os de teste ficam reservados para a tabela final.
+
+## Experimentos
+
+Três experimentos, todos com a mesma deduplicação, o mesmo gabarito e as mesmas métricas:
+
+| Experimento | Detecção | O que responde |
+| --- | --- | --- |
+| **YOLO** | YOLO26m-pose em imagem inteira + blocos ampliados (o que já existe) | O quanto um detector convolucional pré-treinado resolve sozinho |
+| **Multimodal** | Qwen em blocos, pedindo um ponto na cabeça de cada pessoa (grounding) | Se um VLM consegue localizar as pessoas tão bem quanto o YOLO |
+| **YOLO + multimodal** | YOLO com limiar de confiança mais baixo propõe candidatos; o Qwen confere cada recorte ("há uma pessoa aqui?") | Se o VLM melhora o YOLO filtrando falsos positivos, o que permite baixar o limiar e recuperar quem o YOLO perderia |
+
+A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabela como referência, para mostrar o ganho da deduplicação.
+
+**VLM.** O plano era o Qwen3-VL-4B-Instruct em 4 bits na GPU de 6 GB. Ele coube (3,2 GB), mas levava ~50 min por ciclo de grounding. Os experimentos rodaram no servidor Ollama da universidade com dois tamanhos: `qwen3.5:4b` e `qwen3.8:27b`. As imagens só vão para esse servidor, e nenhuma para API externa (LGPD).
+
+## Métricas
+
+- **Detector, por imagem:** precisão, revocação e F1 por preset. Uma detecção casa com um ponto do gabarito se o ponto cai dentro da caixa (ou a até 30 px do ponto, para métodos só de pontos), com casamento um a um.
+- **Sistema, por ciclo:** total previsto contra total do gabarito, com erro absoluto e relativo, e MAE nos ciclos de teste.
+- **Deduplicação:** quantas pessoas do gabarito foram contadas 0, 1 ou 2+ vezes, mais os falsos positivos contados. Separa erro de detecção de erro de deduplicação, que o total sozinho esconde.
+- **Concordância humana (se houver segundo anotador):** F1 dos pontos entre os dois anotadores nas vistas refeitas do ciclo 19h43. É o piso de erro razoável.
+- **Custo:** segundos por ciclo e VRAM de pico.
+
+## Situação em 22/11/2026
+
+Os três experimentos rodaram, com tudo escolhido no desenvolvimento e o teste rodado uma única vez. Configurações, tabelas completas e roteiro do pôster: [experimentos.md](experimentos.md).
+
+| Método (teste: 20h27 e 20h32) | MAE | F1 por imagem |
+| --- | --- | --- |
+| Soma das vistas, sem deduplicar | 55,0 | – |
+| YOLO antes do ajuste | 14,5 | 0,87 |
+| YOLO ajustado | 6,0 | 0,92 |
+| Qwen3.5-4B sozinho | 64,5 | 0,67 |
+| Qwen3.8-27B sozinho | 25,5 | 0,72 |
+| YOLO + Qwen3.5-4B | 5,0 | 0,92 |
+| YOLO + Qwen3.8-27B | 5,5 | 0,92 |
+
+- A deduplicação é o que mais pesa; o YOLO ajustado é o melhor custo-benefício; o multimodal sozinho perde para o YOLO; YOLO + Qwen empata com o YOLO.
+- O Qwen rodou no servidor Ollama da universidade, não na GPU de 6 GB: lá o Qwen3-VL-4B levava ~50 min por ciclo de grounding.
+
+## O que precisa ser feito
+
+**Gabarito**
+
+- [x] Ferramenta de gabarito (`evaluation/annotator/`, local, só em 127.0.0.1)
+- [x] Rotular os 4 ciclos de 22/10, do zero: 19h43 e 20h27 por leo, 20h01 e 20h32 por francisco
+- [x] Rotular os 4 ciclos de 01/10
+- [x] Combinar o critério entre os anotadores: conta toda pessoa que aparece, sentada ou em pé, inclusive na mesa do fundo e cortada pela borda, desde que a cabeça esteja visível. Quem se levanta ou anda enquanto a câmera se move continua sendo uma pessoa só
+- [x] Resolver a divergência de 01/10 18h23 e 18h55 (3 contra 1 pessoa): ficou o rótulo que marca as cabeças cortadas pela borda, e o outro saiu. Cada ciclo tem agora um rótulo só
+- [ ] Marcar quem está em pé (`E`) nos ciclos de desenvolvimento: hoje nenhum tem gente em pé marcada, e o YOLO perde 22 pessoas às 20h32, o ciclo com 28 em pé
+- [ ] Segundo anotador em algumas vistas do 19h43, para medir o erro humano na reunião
+
+**Infraestrutura comum**
+
+- [x] Separar a detecção da deduplicação: `detections.csv` + `dedup.py`
+- [x] Corrigir a deduplicação: quando duas vistas apontavam uma para a outra como dona, ninguém contava a pessoa
+- [x] Avaliador (`evaluation/evaluate.py`) com as métricas acima, e divisão dos ciclos em `evaluation/splits.json`
+
+**Experimentos**
+
+- [x] YOLO: gerar `detections.csv` a partir do `count_people.py` e avaliar, com a soma ingênua como referência
+- [x] YOLO: ajustar nos ciclos de desenvolvimento e conferir nos de teste
+- [x] Rodar o Qwen3-VL-4B em 4 bits na GPU e medir VRAM e tempo (`occupancy/multimodal/bench.py`)
+- [x] YOLO + multimodal: primeira rodada, com o YOLO antes do ajuste
+- [x] Rodar o Qwen no servidor Ollama da universidade (`OLLAMA_URL` no `.env`), com `qwen3.5:4b` e `qwen3.8:27b`
+- [x] Multimodal: grounding em blocos (`ground.py`), com a escolha dos blocos no desenvolvimento
+- [x] YOLO + multimodal com o YOLO ajustado (`verify.py`), com o limiar escolhido no desenvolvimento
+- [x] YOLO antes do ajuste nos ciclos de teste, para medir o efeito do ajuste
+- [ ] Guardar no repositório os scripts que afinaram o YOLO a partir das detecções salvas, para o ajuste ser reproduzível
+
+**Entrega**
+
+- [x] Juntar as duas branches e ficar com um rotulador (`evaluation/annotator/`) e uma versão do `docs/formats.md`
+- [ ] Levar a `entrega/yolo-vs-multimodal` para a `main`
+- [x] Tabela final nos ciclos de teste com os três métodos, erro por vista, casos de falha e custo ([experimentos.md](experimentos.md))
+- [ ] Pôster, a partir do roteiro em [experimentos.md](experimentos.md#roteiro-do-pôster)
+- [ ] Demonstração no `viewer.py`
+- [ ] Texto e apresentação, com imagens anonimizadas
+- [x] Atualizar README e `docs/` do repositório para a v2 (`formats.md`, `pipeline.md`, `team.md`): sai o mapa de assentos, entra o gabarito por pessoa. Feito na `feat/v2-dedup-gabarito`
+
+## Decisões e riscos
+
+**Decisões tomadas:**
+
+- Contar todas as pessoas visíveis, sentadas ou em pé.
+- Deduplicar por pessoa com as homografias entre vistas. O mapa de assentos sai do plano.
+- Três experimentos (YOLO, multimodal, YOLO + multimodal), trocando só a detecção. Deduplicação, gabarito e métricas são os mesmos para todos.
+- O gabarito é por pessoa (pontos de cabeça ligados entre vistas), não por assento, e é rotulado do zero.
+
+**Riscos:**
+
+| Risco | Mitigação |
+| --- | --- |
+| Uma única reunião (4 ciclos correlacionados): MAE fraco estatisticamente | Ênfase nas métricas por imagem (centenas de pessoas). Capturar mais uma reunião se possível. |
+| Pessoas invisíveis em todas as vistas ficam fora do gabarito também | Declarar o gabarito como "pessoas visíveis". Numa próxima captura, contar as pessoas na porta para ter o total real. |
+| Gabarito enviesado a favor de um método | Rotular do zero, sem detecções de nenhum método na tela |
+| Qwen3-VL-4B lento ou impreciso em 6 GB | Aconteceu: ~40 s por bloco de grounding. Os experimentos foram para o servidor Ollama da universidade (~100 s por ciclo). |
+| Ajustar olhando para o teste | Parâmetros escolhidos só em 19h43 e 20h01, e congelados antes da rodada final do teste. Dev e teste são da mesma reunião, então o teste é otimista; uma segunda reunião rotulada seria o teste independente. O erro das 20h32 (gente em pé) só deve ser atacado com gente em pé marcada nos ciclos de desenvolvimento. |
+| Erro de casamento em fileiras densas nas vistas amplas | Medido pela métrica de deduplicação (0, 1, 2+ vezes) |
+| Calibração presa aos presets | Recalibrar se alguém salvar de novo um preset `COUNT_` |
+| LGPD | Imagens só locais. Figuras da apresentação com rostos borrados ou sobre a sala vazia. Conferir se o rotulador de assentos no claude.ai recebeu imagens com pessoas. |

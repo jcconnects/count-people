@@ -1,51 +1,73 @@
 # Pipeline
 
-![Esboço do pipeline](pipeline.png)
+Plano v2 (2026-11-22). O sistema recebe as 12 imagens de um ciclo da câmera e devolve o total de pessoas visíveis na sala, sentadas ou em pé, sem contar duas vezes quem aparece em mais de uma vista. A pergunta de pesquisa é comparar um detector convolucional (YOLO) com um modelo multimodal baseado em transformer na mesma tarefa, com a mesma deduplicação e a mesma métrica.
 
-Todas as etapas trabalham sobre as mesmas doze vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Chamar um preset devolve a câmera sempre ao mesmo enquadramento, então uma cadeira aparece nos mesmos pixels em toda captura daquela vista. É isso que permite mapear as cadeiras uma vez por vista e reaproveitar o mapa em todas as reuniões.
+```
+12 imagens ─► detecção (intercambiável) ─► detections.csv ─► deduplicação ─► total
+                YOLO / Qwen3-VL / YOLO+Qwen     formato comum       homografias
+```
 
-Os arquivos que cada etapa entrega à seguinte estão em [formats.md](formats.md). Quem cuida de cada etapa: [team.md](team.md).
+Os arquivos entre as etapas estão em [formats.md](formats.md). Quem cuida de cada etapa: [team.md](team.md). O esboço original, de antes do plano v2, está em `pipeline.png`.
 
 ## 1. Pegar imagens: pronta
 
 `capture_presets.py` chama cada preset `COUNT_` (duas vezes, por causa do foco), espera a imagem estabilizar e a salva.
 
-- Saída: `snapshots/<timestamp>/COUNT_X.jpg` (1920×1080) e um `manifest.json` com os IDs dos presets, os horários de captura e se cada imagem estabilizou.
-- As próximas etapas precisam de dois tipos de captura:
-  - **Referência vazia**: o auditório sem ninguém e com a iluminação de reunião, usada para desenhar o mapa de cadeiras. Ainda não foi tirada; a última execução (2026-10-01) ainda mostra algumas pessoas em `COUNT_D`, `COUNT_E` e `COUNT_L`.
-  - **Durante reuniões**: o material a contar.
+- Saída: `snapshots/<run>/COUNT_X.jpg` (1920×1080) e um `manifest.json` com os IDs dos presets, os horários de captura e se cada imagem estabilizou. Um ciclo leva ~90 s.
+- Dados existentes: 7 ciclos completos e 1 parcial (`20261001_192304`, só A–C). Três de 01/10 com a sala quase vazia (1 a 4 pessoas) e quatro de 22/10 durante uma reunião.
 
-## 2. Mapa de cadeiras (*processar imagens e delimitar cada cadeira*): não iniciada
+## 2. Detecção: um método por experimento
 
-Objetivo: para cada vista, a região de cada cadeira na referência vazia, cada uma com um ID estável.
+Cada método escreve `results/<método>/<run>/detections.csv`. Só esta etapa muda entre os experimentos.
 
-- Com doze vistas fixas, anotar à mão uma única vez (CVAT, Label Studio, LabelMe, …) é uma opção realista. A outra é detecção automática com correção manual: as cadeiras têm estofado azul sobre um piso claro, o que favorece segmentação por cor, e detectores de objetos de uso geral têm a classe "chair".
-- As vistas se sobrepõem, então a mesma cadeira aparece em mais de uma imagem. Cada cadeira física deve ser contada em exatamente uma vista; decida qual vista é responsável por ela.
-- Confira a cobertura: todo assento da sala deve pertencer a alguma vista. O primeiro levantamento mostrou que a câmera não gira o bastante para ver de frente os assentos do extremo direito.
-- Saída: um arquivo por vista, `chairmap/COUNT_X.json`, no [formato do mapa de cadeiras](formats.md#mapa-de-cadeiras).
+| Experimento | Detecção | O que responde | Situação |
+|---|---|---|---|
+| **YOLO** | YOLO26m-pose na imagem inteira + blocos 2×2, e 3×3 nas vistas amplas; só conta quem tem um ponto de rosto ([`occupancy/yolo/`](../occupancy/yolo/README.md)) | O quanto um detector convolucional pré-treinado resolve sozinho | Feito. MAE de 6,0 pessoas no teste |
+| **Multimodal** | Qwen3.5-4B e Qwen3.8-27B no Ollama da universidade, em blocos, pedindo um ponto na cabeça de cada pessoa (`occupancy/multimodal/ground.py`) | Se um modelo multimodal localiza as pessoas tão bem quanto o YOLO | Feito. MAE de 64,5 (4B) e 25,5 (27B) no teste |
+| **YOLO + multimodal** | YOLO com limiar baixo propõe; o Qwen confere cada recorte (`occupancy/multimodal/verify.py`) | Se o modelo multimodal melhora o YOLO filtrando falsos positivos | Feito. MAE de 5,0 (4B) e 5,5 (27B) no teste, empatado com o YOLO |
 
-## 3. Ocupação (*decidir se cada cadeira está ocupada*): em andamento
+A soma ingênua das 12 vistas sai de graça do experimento YOLO e entra na tabela como referência, para mostrar o ganho da deduplicação. O YOLO roda local e o Qwen no servidor Ollama da universidade; nenhuma imagem vai para API externa. Configurações e resultados completos: [experimentos.md](experimentos.md).
 
-Objetivo: decidir para cada região de cadeira se há alguém sentado nela e somar entre as vistas. O esboço prevê duas trilhas de IA, para comparar. As duas rodam localmente, na GPU da equipe: nenhuma imagem de reunião sai da máquina, o que resolve a questão da LGPD sem anonimização.
+## 3. Deduplicação: pronta, comum a todos os métodos
 
-**YOLO (*usando YOLO*).** Detectar pessoas com um modelo pré-treinado da família YOLO e associar cada detecção a uma cadeira pela sobreposição com o polígono do mapa, no máximo uma pessoa por cadeira. Pontos-chave de pose ou o formato da caixa separam quem está sentado de quem está em pé.
+`occupancy/dedup.py`. A PTZ só gira e dá zoom em torno do próprio centro óptico, então duas vistas se relacionam por uma homografia que vale para qualquer profundidade (não é uma homografia para o plano do chão). As matrizes são calibradas uma vez (`occupancy/yolo/calibrate_views.py`, SIFT somado em 7 ciclos + RANSAC): 15 pares com erro mediano de 1,3 a 2,0 px.
 
-**Multimodal (*usando IA multimodal*).** Perguntar a um modelo de visão e linguagem pequeno, para cada recorte de cadeira, se há alguém sentado nela. O modelo ainda não foi escolhido; a restrição é caber na GPU de casa da equipe, então a busca fica nos modelos de poucos bilhões de parâmetros (até ~7B, com quantização se precisar). O modelo entende a cena em vez de medir pixels, e por isso lida com bolsa, casaco e sombra sem regra escrita à mão.
+1. O ponto-âncora de cada pessoa é projetado nas outras vistas.
+2. A pessoa é contada pela vista mais ampliada que também a detectou ali. Se essa vista não a detectou (oclusão), conta quem detectou.
+3. Pessoas a menos de 40 px da borda ficam para uma vista que as veja inteiras.
+4. As escolhas são seguidas até uma dona só. Sem isso, perto da margem duas vistas podiam apontar uma para a outra e ninguém contava a pessoa; a correção (2026-11-22) mudou o YOLO de 136/136/143/148 para 137/136/143/152 nos ciclos de 22/10.
 
-A contagem da sala, sem mapa, já roda: [`occupancy/yolo/`](../occupancy/yolo/README.md), com resultados e conclusões. Como a câmera só gira em torno do próprio centro, uma homografia calibrada uma vez leva cada pixel de uma vista para as outras; cada pessoa é contada só na vista mais ampliada que a detectou. Na reunião de 22/10 isso dá de 136 a 148 pessoas, contra 198 a 210 somando as vistas. Ainda falta gabarito para medir o acerto. Relatório completo: [yolo-results.md](yolo-results.md).
+Resultados e verificação da deduplicação sem gabarito: [yolo-results.md](yolo-results.md).
 
-As duas trilhas escrevem o mesmo [formato de resultado](formats.md#resultado-de-ocupação), então podem ser comparadas ou combinadas, por exemplo com o YOLO propondo e o modelo multimodal verificando cada recorte.
+## 4. Avaliação: pronta
 
-O que já apareceu em capturas reais e que as duas trilhas precisam tratar:
+`evaluation/evaluate.py`, contra o gabarito por pessoa (pontos de cabeça ligados entre vistas), rotulado do zero com o [rotulador](../evaluation/annotator/README.md):
 
-- Bolsas, casacos e notebooks deixados nos assentos: a região mudou, mas ninguém está sentado ali.
-- Pessoas em pé ou andando nos corredores, e a equipe na mesa do fundo: presentes, mas não sentadas.
-- A iluminação muda com a hora do dia; capturas à noite saem mais escuras e azuladas.
-- Nas vistas amplas (`COUNT_A`, `COUNT_I` a `COUNT_L`), pessoas na frente podem esconder as fileiras de trás.
+- **Detector, por imagem:** precisão, revocação e F1 por vista. Uma detecção casa com um ponto do gabarito se o ponto cai dentro da caixa (ou a até 30 px do ponto, para métodos só de pontos), um a um.
+- **Sistema, por ciclo:** total previsto contra o do gabarito, erro absoluto e relativo, MAE nos ciclos de teste.
+- **Deduplicação:** quantas pessoas do gabarito foram contadas 0, 1 ou 2+ vezes, e quantos falsos positivos chegaram ao total. Separa erro de detecção de erro de deduplicação.
+- **Concordância humana:** diferença de total e F1 dos pontos entre os dois anotadores dos ciclos rotulados duas vezes. É o piso de erro razoável. Ainda não medida: cada ciclo tem um rótulo só.
+- **Custo:** segundos por ciclo e VRAM de pico.
 
-**Avaliação.** Contar à mão as pessoas sentadas em algumas capturas de reunião e comparar cada trilha com essas contagens, por vista e no total. O [gabarito](formats.md#gabarito) é por assento, para que erros que se cancelam no total não passem despercebidos.
+| Ciclo | Uso | Anotadores |
+|---|---|---|
+| 22/10 19h43 | Desenvolvimento | leo |
+| 22/10 20h01 | Desenvolvimento | francisco |
+| 22/10 20h27 | Teste | leo |
+| 22/10 20h32 | Teste (mais gente em pé) | francisco |
+| 01/10, 4 ciclos | Falso positivo (sala quase vazia) | francisco |
 
-### Por que abandonamos a visão computacional clássica (2026-10-09)
+## Por que o mapa de cadeiras saiu (2026-11-22)
+
+O plano anterior desenhava uma região (ou um ponto) por cadeira em cada vista e deduplicava por ID de assento. Saiu do caminho principal:
+
+- Rotular ~186 assentos à mão em vários presets, sem pré-rotulagem nas vistas de costas (`COUNT_D` a `COUNT_F`), travava todo o resto.
+- Acrescentava erros próprios: associação à cadeira vizinha nas vistas laterais, raio de associação, zonas não-assento para quem está em pé.
+- A deduplicação por pessoa, com as homografias, já funcionava sem ele.
+
+Fica como trabalho futuro, se for preciso contar por assento. Outras alternativas descartadas: costurar uma panorâmica (perde resolução, corta pessoas nas emendas e duplica quem se mexeu nos ~90 s do ciclo) e re-identificação por aparência (a mesma pessoa de frente e de costas gera descritores diferentes).
+
+## Por que abandonamos a visão computacional clássica (2026-10-09)
 
 O plano original tinha uma trilha de métodos tradicionais: comparar cada região de cadeira com a mesma região da referência vazia (diferença de pixels, SSIM, histogramas de cor) e aplicar um limiar. Foi abandonada antes de começar, pelos problemas abaixo. Ficam registrados para ninguém propor de novo.
 
@@ -63,7 +85,5 @@ Um detector e um modelo multimodal já vêm treinados com a noção de "pessoa s
 ## Questões em aberto
 
 - Quem guarda as capturas de reunião, onde e por quanto tempo (veja Dados e privacidade no README).
-- Quando as capturas acontecem durante uma reunião, e com que frequência.
-- Qual GPU a equipe tem (modelo e memória), que define o tamanho máximo do modelo multimodal.
-- Qual modelo multimodal cabe nela com precisão aceitável na sessão encenada.
-- Se o mapa de cadeiras continua no caminho principal, ou se a contagem passa a ser por detecção (uma linha por pessoa, deduplicação entre vistas, sem mapa), como propõe o [PR #35](https://github.com/jcconnects/count-people/pull/35). Muda o formato de resultado e o papel B.
+- Se dá para capturar mais uma reunião: os 4 ciclos de 22/10 são de uma reunião só e correlacionados, o que deixa o MAE fraco estatisticamente.
+- Pessoas que nenhuma vista mostra ficam fora do gabarito também; ele mede "pessoas visíveis". Numa próxima captura, contar as pessoas na porta daria o total real.

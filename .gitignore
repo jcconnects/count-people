@@ -9,3 +9,12 @@ docs/imgs/
 # YOLO output: annotated images show people; weights are downloaded, not versioned
 results/**/*.jpg
 occupancy/yolo/weights/
+
+# Local virtual environment (torch, ultralytics, transformers)
+.venv/
+
+# Private settings (Ollama server address)
+.env
+
+# Built from report/*.typ; the deliverables go to Moodle, not to git
+report/*.pdf

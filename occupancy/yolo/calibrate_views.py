@@ -7,7 +7,7 @@ the depth. Presets always return to the same framing, so these matrices are comp
 reused for every meeting.
 
 Usage:
-    python -X utf8 occupancy/yolo/calibrate_views.py            # uses every complete run in docs/imgs/
+    python -X utf8 occupancy/yolo/calibrate_views.py            # uses every complete run in snapshots/
 Output: occupancy/yolo/calibration.json (matrices only, no image content)
 """
 import itertools
@@ -19,7 +19,7 @@ import cv2
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-IMAGES_ROOT = REPO_ROOT / "docs" / "imgs"
+IMAGES_ROOT = REPO_ROOT / "snapshots"  # where capture_presets.py writes
 CALIBRATION_FILE = Path(__file__).resolve().parent / "calibration.json"
 VIEWS = [f"COUNT_{letter}" for letter in "ABCDEFGHIJKL"]
 

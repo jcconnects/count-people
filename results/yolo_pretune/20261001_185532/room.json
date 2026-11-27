@@ -1,0 +1,198 @@
+{
+ "run": "20261001_185532",
+ "captured_at": "2026-10-01T18:55:32",
+ "image_size": [
+  1920,
+  1080
+ ],
+ "totals": {
+  "run": "20261001_185532",
+  "views": 12,
+  "people": 4,
+  "seated": 4,
+  "standing": 0,
+  "detections_all_views": 6,
+  "busiest_single_view": 2,
+  "people_reverse_priority": 4,
+  "counted_in_COUNT_A": 1,
+  "counted_in_COUNT_B": 0,
+  "counted_in_COUNT_C": 0,
+  "counted_in_COUNT_D": 1,
+  "counted_in_COUNT_E": 2,
+  "counted_in_COUNT_F": 0,
+  "counted_in_COUNT_G": 0,
+  "counted_in_COUNT_H": 0,
+  "counted_in_COUNT_I": 0,
+  "counted_in_COUNT_J": 0,
+  "counted_in_COUNT_K": 0,
+  "counted_in_COUNT_L": 0
+ },
+ "views": [
+  {
+   "view": "COUNT_A",
+   "zoom": 1.0,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      637.5,
+      262.9,
+      717.0,
+      335.8
+     ],
+     "confidence": 0.86,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 0
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_B",
+   "zoom": 0.975,
+   "people": []
+  },
+  {
+   "view": "COUNT_C",
+   "zoom": 1.234,
+   "people": []
+  },
+  {
+   "view": "COUNT_D",
+   "zoom": 1.377,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      0.4,
+      47.8,
+      169.6,
+      249.4
+     ],
+     "confidence": 0.83,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_D",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      380.4,
+      10.3,
+      619.6,
+      228.9
+     ],
+     "confidence": 0.79,
+     "seated": true,
+     "from_tile": false,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 1
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_E",
+   "zoom": 1.39,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      385.3,
+      1.0,
+      604.1,
+      119.3
+     ],
+     "confidence": 0.71,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 0
+     }
+    },
+    {
+     "id": 1,
+     "box": [
+      806.4,
+      1.4,
+      1034.3,
+      137.0
+     ],
+     "confidence": 0.66,
+     "seated": true,
+     "from_tile": false,
+     "counted": true,
+     "owner": {
+      "view": "COUNT_E",
+      "id": 1
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_F",
+   "zoom": 1.473,
+   "people": []
+  },
+  {
+   "view": "COUNT_G",
+   "zoom": 1.07,
+   "people": []
+  },
+  {
+   "view": "COUNT_H",
+   "zoom": 1.108,
+   "people": []
+  },
+  {
+   "view": "COUNT_I",
+   "zoom": 1.172,
+   "people": [
+    {
+     "id": 0,
+     "box": [
+      0.0,
+      0.7,
+      64.2,
+      44.2
+     ],
+     "confidence": 0.77,
+     "seated": true,
+     "from_tile": true,
+     "counted": false,
+     "owner": {
+      "view": "COUNT_A",
+      "id": 0
+     }
+    }
+   ]
+  },
+  {
+   "view": "COUNT_J",
+   "zoom": 1.243,
+   "people": []
+  },
+  {
+   "view": "COUNT_K",
+   "zoom": 1.42,
+   "people": []
+  },
+  {
+   "view": "COUNT_L",
+   "zoom": 1.43,
+   "people": []
+  }
+ ]
+}

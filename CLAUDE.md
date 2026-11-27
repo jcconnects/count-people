@@ -1,6 +1,6 @@
 # count-people
 
-Conta quantas pessoas estão num auditório durante reuniões, sentadas ou em pé, a partir de snapshots da câmera PTZ da sala. Visão geral e situação: `README.md`. Detalhes das etapas: `docs/pipeline.md`. Formatos entre as etapas: `docs/formats.md`. Papéis e fluxo de trabalho da equipe: `docs/team.md`. Referência da câmera: `docs/camera.md`.
+Conta quantas pessoas estão num auditório durante reuniões, sentadas ou em pé, a partir de snapshots da câmera PTZ da sala. Visão geral e situação: `README.md`. Detalhes das etapas: `docs/pipeline.md`. Formatos entre as etapas: `docs/formats.md`. Papéis e fluxo de trabalho da equipe: `docs/team.md`. Referência da câmera: `docs/camera.md`. Entrega da disciplina (prazos, regras do Moodle, onde está cada tarefa): `docs/entrega.md`.
 
 ## Pipeline
 
@@ -17,7 +17,7 @@ Os pacotes de GPU (`torch` com CUDA, `ultralytics`, `transformers`, `bitsandbyte
 
 ## Equipe
 
-Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B gabarito, C trilha YOLO, D trilha multimodal. As tarefas são issues no GitHub, com uma label por papel e um milestone por fase. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
+Quatro papéis (detalhes em `docs/team.md`): A captura e avaliação (@jcconnects), B gabarito, C trilha YOLO, D trilha multimodal. Um formato de `docs/formats.md` só muda por PR aprovado pelos papéis que leem aquele arquivo.
 
 ## A câmera é compartilhada
 

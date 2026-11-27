@@ -72,7 +72,7 @@ O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do c
 | João Pedro Schmidt Cordeiro | [@jcconnects](https://github.com/jcconnects) | Câmera e captura (`capture_presets.py`, `docs/camera.md`) e as capturas das reuniões |
 | Leonardo Fonseca Franchini | [@Leoffran](https://github.com/Leoffran) | Plano v2, deduplicação, ajuste do YOLO e gabarito |
 
-Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md). As tarefas estão nas [issues](https://github.com/jcconnects/count-people/issues) e no [quadro do projeto](https://github.com/users/jcconnects/projects/1).
+Papéis, fases e regras de trabalho: [docs/team.md](docs/team.md). Prazos, regras do Moodle e o que falta na entrega: [docs/entrega.md](docs/entrega.md). Quem usa o Claude Code tem skills para cada parte da entrega, a começar por `/delivery-guide`.
 
 ## Início rápido
 
@@ -147,6 +147,7 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `docs/experimentos.md` | Experimentos, configurações, resultados e roteiro do pôster |
 | `docs/formats.md` | Os formatos de arquivo entre as etapas |
 | `docs/team.md` | Papéis, fases e regras de trabalho da equipe |
+| `docs/entrega.md` | Entrega da disciplina: prazos, regras do Moodle e onde fica cada tarefa |
 | `occupancy/yolo/` | Detecção YOLO, calibração das vistas e a interface `viewer.py` |
 | `occupancy/multimodal/` | Detecção com o Qwen: grounding (`ground.py`) e verificação dos recortes do YOLO (`verify.py`) |
 | `occupancy/dedup.py` | Deduplicação entre vistas, comum a todos os métodos |
@@ -158,3 +159,4 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `docs/pipeline.excalidraw` | Fonte do esboço original, de antes do plano v2 |
 | `snapshots/` | Saída das capturas (fora do git) |
 | `CLAUDE.md` | Contexto do projeto para o Claude Code |
+| `.claude/skills/` | Skills do Claude Code para terminar e apresentar a entrega |

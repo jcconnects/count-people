@@ -83,7 +83,27 @@
 
     Estimada das próprias imagens, sem medir a câmera: pontos SIFT casados entre vistas e RANSAC, somando 7 ciclos para que o fundo vença quem se mexeu. Os 15 pares diretos têm erro mediano de 1,3 a 2,0 px.
     #v(3mm)
-    #placeholder(height: 40mm)[Diagrama: um ponto projetado da vista A para a vista B (desenho, sem foto)]
+    // The same person (orange) in a wide view and in a close-up; H carries one to the other.
+    #let head(radius, hot) = circle(radius: radius, fill: if hot { colors.secondary } else { colors.outline })
+    #let view-sketch(name, columns, rows, radius, hot) = block(
+      width: 100%, height: 36mm, radius: 4pt, fill: colors.surface, inset: 3mm,
+    )[
+      #text(size: 16pt, weight: "bold", fill: colors.primary, name)
+      #align(center + horizon, grid(
+        columns: columns, gutter: radius * 1.3,
+        ..range(columns * rows).map(i => head(radius, i == hot)),
+      ))
+    ]
+    #grid(
+      columns: (1fr, 22mm, 1fr), align: horizon,
+      view-sketch([Vista A · ampla], 10, 3, 2.2mm, 16),
+      align(center, text(fill: colors.secondary, weight: "bold")[
+        #text(size: 26pt)[H] \ #text(size: 34pt, arrow)
+      ]),
+      view-sketch([Vista B · close-up], 4, 2, 5mm, 1),
+    )
+    #v(1mm)
+    #text(size: 17pt, fill: colors.muted)[O mesmo ombro, projetado de uma vista na outra, cai a 4–6 px dele mesmo.]
   ]
 
   #card[O pipeline][

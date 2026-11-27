@@ -84,11 +84,24 @@
 == Calibração das vistas
 Uma câmera que só gira e dá zoom em torno do próprio centro óptico relaciona duas vistas $A$ e $B$ por uma homografia @hartley2004 @brown2007:
 $ H_(A -> B) = K_B dot R_(A -> B) dot K_A^(-1) $
-#todo[Estimativa a partir das próprias imagens: pontos SIFT @lowe2004, teste de razão, RANSAC @fischler1981, casamentos somados dos 7 ciclos completos, critério de aceite dos pares e o encadeamento até as 132 matrizes; a conferência sem gabarito (4–6 px). Fonte: seção Calibração das vistas de `docs/experimentos.md` e `docs/yolo-results.md`.]
+A rotação $R$ e o zoom $K$ não são lidos da câmera: a matriz inteira é estimada das próprias imagens, sem nenhum ponto marcado à mão (`occupancy/yolo/calibrate_views.py`). Cada vista dá até 8000 pontos SIFT @lowe2004. Os pontos de duas vistas são casados com o teste de razão de Lowe (0,75), e a homografia sai por RANSAC @fischler1981 com tolerância de 4 px.
+
+As cadeiras azuis idênticas geram muitos casamentos errados, e com um ciclo só metade dos pares era instável. Por isso os casamentos dos 7 ciclos completos são somados: paredes, palco e cadeiras casam em todos, e quem se mexeu casa em um no máximo. Um par só é aceito com pelo menos 60 casamentos e erro mediano de até 3 px. Ficaram 15 pares diretos, com 197 a 5965 casamentos e erro mediano de 1,3 a 2,0 px. Os outros pares são encadeados ($A -> B -> C$), o que dá as 132 matrizes entre as 12 vistas.
+
+Antes de existir gabarito, a calibração foi conferida assim: uma pessoa projetada de uma vista para outra cai a 4–6 px da detecção correspondente, cerca de 3% da largura de uma pessoa. A calibração vale enquanto os presets `COUNT_` não mudarem.
 
 == Detecção
 === YOLO
-#todo[YOLO26m-pose @yolo26, pré-treinado no COCO @lin2014coco, sem treino: imagem inteira + blocos 2×2 e 3×3 nas amplas; os ajustes escolhidos no desenvolvimento (ponto do rosto, borda dos blocos, caixas sobrepostas, confiança). Fonte: seção Ajustes do YOLO de `docs/experimentos.md`.]
+O detector é o YOLO26m-pose @yolo26, pré-treinado no COCO @lin2014coco e usado sem nenhum treino. Numa passada só ele dá a caixa de cada pessoa e 17 pontos do corpo. Cada vista é vista a 1280 px na imagem inteira e em blocos 2×2; nas vistas amplas (A, I, J, K e L) entram também blocos 3×3, porque no fundo da sala uma pessoa tem de 40 a 80 px de altura. As caixas repetidas entre passadas são juntadas por NMS.
+
+A primeira versão contava a mais em todos os ciclos da reunião. Os erros não eram objetos confundidos com gente: eram caixas repetidas sobre a mesma pessoa e pedaços de corpo cortados pela borda da foto ou de um bloco, sobretudo nos close-ups. Quatro ajustes, escolhidos só nos ciclos de desenvolvimento, resolveram isso:
+
+- exigir um ponto do rosto (nariz, olhos ou orelhas) com confiança ≥ 0,2, o que descarta braços, costas e meias pessoas;
+- descartar a detecção de um bloco cortada pela borda interna dele, já que a passada inteira ou o bloco vizinho veem a pessoa inteira;
+- não juntar caixas sobrepostas cujas cabeças estão a mais de meia largura de corpo, porque em fileira cheia a caixa de quem está atrás fica quase dentro da de quem está na frente;
+- baixar a confiança mínima de 0,35 para 0,25, para recuperar gente parcialmente escondida, agora que o ponto do rosto filtra os pedaços.
+
+Com os ajustes, o erro médio no desenvolvimento foi de #fmt(mae("yolo_pretune", "dev")) para #fmt(mae("yolo", "dev")) pessoas por ciclo. O ponto-âncora de cada pessoa, usado na deduplicação, é o meio dos ombros.
 
 === Qwen sozinho
 #todo[Grounding com `qwen3.5:4b` e `qwen3.8:27b` @qwen35 @qwen38 no Ollama da universidade: 6 blocos por vista, um ponto por cabeça na grade 0–1000; a tentativa abandonada com o Qwen3-VL-4B na GPU local @qwen3vl. Fonte: seção Multimodal de `docs/experimentos.md`.]
@@ -97,7 +110,15 @@ $ H_(A -> B) = K_B dot R_(A -> B) dot K_A^(-1) $
 #todo[O YOLO propõe candidatos com confiança ≥ 0,15, o Qwen responde "é uma pessoa?" para cada recorte, e o limiar de P(sim) = 0,5 foi escolhido no desenvolvimento.]
 
 == Deduplicação
-#todo[Os cinco passos de `occupancy/dedup.py`: ponto-âncora, projeção pela homografia, raio de mesma pessoa, a vista mais ampliada que detectou fica com a pessoa, margem de 40 px e o encadeamento até uma dona. Fonte: seção Deduplicação de `docs/experimentos.md`.]
+A deduplicação (`occupancy/dedup.py`) é a mesma para todos os métodos e só lê o `detections.csv`. Ela segue cinco passos:
+
++ *Ponto-âncora.* Cada detecção tem um ponto que deve ser o mesmo ponto do corpo em todas as vistas: o meio dos ombros no YOLO, a cabeça no Qwen. Só esse ponto é projetado, porque as caixas mudam de forma entre ângulos.
++ *Projeção.* O ponto é levado às outras vistas pela homografia. Se cai a até 0,75 × a largura da caixa de uma detecção de lá (30 px nos métodos que só dão pontos), é a mesma pessoa. A tolerância cobre o ombro visto de ângulos diferentes e quem se mexeu durante o ciclo.
++ *Dona.* A pessoa é contada pela vista mais ampliada que também a detectou ali. Se essa vista não a detectou, por oclusão, conta quem detectou.
++ *Borda.* Pessoas a menos de 40 px da borda ficam para uma vista que as veja inteiras.
++ *Encadeamento.* As escolhas são seguidas até uma dona só. Sem isso, perto da margem, duas vistas podiam apontar uma para a outra e ninguém contava a pessoa.
+
+Para conferir a regra sem gabarito, ela foi invertida: dando cada pessoa à vista _menos_ ampliada, o total da primeira versão do YOLO mudou no máximo 5%.
 
 == Avaliação
 #todo[Casamento um para um entre detecções e pontos do gabarito; as métricas por ciclo (erro, MAE), por pessoa (contada 0, 1 ou 2+ vezes, falsos positivos) e por vista (precisão, revocação, F1); o protocolo: tudo escolhido em desenvolvimento e o teste rodado uma vez. Fonte: seção Avaliação de `docs/experimentos.md`.]

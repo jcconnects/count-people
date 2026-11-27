@@ -59,7 +59,7 @@ A disciplina pede que o uso de IA generativa seja declarado. A equipe usou o Cla
 - escrever e revisar código: captura, deduplicação, avaliação, rotulador, ajustes do YOLO e cliente do Ollama;
 - levantar os comandos da câmera ([docs/command-reference.md](docs/command-reference.md));
 - redigir a documentação e as mensagens de commit;
-- montar os esqueletos do relatório e do pôster.
+- montar os esqueletos do relatório, do pôster e dos slides.
 
 O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md) e nos READMEs das pastas. Os prompts usados estão no relatório.
 
@@ -107,6 +107,14 @@ typst compile --root . --font-path report/fonts report/poster.typ      # pôster
 
 Com `typst watch` no lugar de `compile`, o PDF é refeito a cada vez que o arquivo é salvo.
 
+Os slides são feitos com o [open-slide](https://open-slide.dev), em React, no deck `slides/slides/count-people/`. Precisam do Node 20.19+ ou 22.12+:
+
+```bash
+cd slides && npm install && npm run dev   # edita e apresenta no navegador
+```
+
+A exportação para PPTX ou PDF é pelo ícone de download na barra de cima do deck.
+
 ## Antes de mover a câmera
 
 A câmera não é só nossa: o auditório a usa para filmar eventos, e uma captura gira a câmera por doze posições.
@@ -146,6 +154,7 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `evaluation/annotator/` | Rotulador local do gabarito: um ponto por pessoa em cada vista, ligado entre as vistas |
 | `results/` | Detecções, contagens e avaliação de cada método, só com coordenadas |
 | `report/` | Relatório e pôster em Typst, com tabelas e gráficos lidos de `results/` |
+| `slides/` | Slides da apresentação, no open-slide |
 | `docs/pipeline.excalidraw` | Fonte do esboço original, de antes do plano v2 |
 | `snapshots/` | Saída das capturas (fora do git) |
 | `CLAUDE.md` | Contexto do projeto para o Claude Code |

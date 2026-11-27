@@ -15,3 +15,6 @@ occupancy/yolo/weights/
 
 # Private settings (Ollama server address)
 .env
+
+# Built from report/*.typ; the deliverables go to Moodle, not to git
+report/*.pdf

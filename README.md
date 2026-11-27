@@ -58,7 +58,8 @@ A disciplina pede que o uso de IA generativa seja declarado. A equipe usou o Cla
 
 - escrever e revisar código: captura, deduplicação, avaliação, rotulador, ajustes do YOLO e cliente do Ollama;
 - levantar os comandos da câmera ([docs/command-reference.md](docs/command-reference.md));
-- redigir a documentação e as mensagens de commit.
+- redigir a documentação e as mensagens de commit;
+- montar os esqueletos do relatório e do pôster.
 
 O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md) e nos READMEs das pastas. Os prompts usados estão no relatório.
 
@@ -96,6 +97,15 @@ python -X utf8 evaluation/evaluate.py results/yolo                       # avali
 ```
 
 No Linux e no macOS, use `.venv/bin/python` no lugar de `.venv/Scripts/python`; no macOS, instale o `torch` sem o `--index-url`, que é o de CUDA. Os comandos dos três experimentos estão em [docs/experimentos.md](docs/experimentos.md#como-reproduzir).
+
+O relatório e o pôster são escritos em [Typst](https://typst.app), e as tabelas e os gráficos saem direto dos CSVs de `results/`:
+
+```bash
+typst compile --root . --font-path report/fonts report/relatorio.typ   # -> report/relatorio.pdf
+typst compile --root . --font-path report/fonts report/poster.typ      # pôster A1 -> report/poster.pdf
+```
+
+Com `typst watch` no lugar de `compile`, o PDF é refeito a cada vez que o arquivo é salvo.
 
 ## Antes de mover a câmera
 
@@ -135,6 +145,7 @@ Snapshots tirados durante reuniões mostram pessoas identificáveis, o que os to
 | `evaluation/` | Avaliador (`evaluate.py`), divisão dos ciclos e o gabarito |
 | `evaluation/annotator/` | Rotulador local do gabarito: um ponto por pessoa em cada vista, ligado entre as vistas |
 | `results/` | Detecções, contagens e avaliação de cada método, só com coordenadas |
+| `report/` | Relatório e pôster em Typst, com tabelas e gráficos lidos de `results/` |
 | `docs/pipeline.excalidraw` | Fonte do esboço original, de antes do plano v2 |
 | `snapshots/` | Saída das capturas (fora do git) |
 | `CLAUDE.md` | Contexto do projeto para o Claude Code |

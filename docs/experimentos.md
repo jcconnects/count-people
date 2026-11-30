@@ -234,7 +234,7 @@ O YOLO antes do ajuste é o `count_room.py` do commit `c9df6f6` (`git worktree a
 
 ## Roteiro do pôster
 
-**Mensagem central:** com uma câmera PTZ e homografias entre vistas, dá para contar o auditório com erro de ~5 pessoas em ~125, e um detector clássico (YOLO) bate um modelo multimodal de 27B nessa tarefa.
+**Mensagem central:** com uma câmera PTZ e homografias entre vistas, dá para contar o auditório com erro médio de 2,5 pessoas por ciclo no teste (4 nos três ciclos cheios, de 111 a 125 pessoas), e um detector clássico (YOLO) bate um modelo multimodal de 27B nessa tarefa.
 
 | Bloco | Conteúdo | Figura |
 |---|---|---|

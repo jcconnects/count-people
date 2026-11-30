@@ -3,8 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const DRAG_THRESHOLD_PX = 4; // less movement than this between press and release is a click
-const POINT_RADIUS_PX = 6;   // on screen, whatever the zoom
-const GHOST_RADIUS_PX = 9;
+const POINT_RADIUS_PX = 8;   // on screen, whatever the zoom
+const GHOST_RADIUS_PX = 12;
 const MAX_ZOOM = 12;         // relative to fitting the whole image
 
 export default function Stage({ imageUrl, imageSize, view, people, ghosts, selectedId, showGhosts,

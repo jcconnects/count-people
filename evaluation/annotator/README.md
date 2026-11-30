@@ -14,7 +14,7 @@ cd evaluation/annotator/frontend && npm install && npm run build && cd -   # uma
 python evaluation/annotator/backend/app.py                                 # abre http://127.0.0.1:8790
 ```
 
-- As imagens vêm de `docs/imgs/` ou, se ela não existir, de `snapshots/`. Cada ciclo é uma pasta `<run>/COUNT_X.jpg`. Outra pasta: `--images <pasta>`.
+- As imagens vêm de `docs/imgs/` ou, se ela não existir, de `snapshots/`. Cada ciclo é uma pasta `<run>/COUNT_X.jpg`; uma vista sem `.jpg` usa `COUNT_X.png` (por exemplo, cópias anonimizadas para prints). Outra pasta: `--images <pasta>`.
 - Os rótulos vão para `evaluation/groundtruth/<run>/<anotador>.json` e são salvos sozinhos a cada mudança.
 - Para mexer na interface: rode o `app.py` e, em outro terminal, `npm run dev` em `frontend/` (http://127.0.0.1:5173). Testes da lógica: `npm test`.
 

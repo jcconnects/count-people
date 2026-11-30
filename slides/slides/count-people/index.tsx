@@ -980,6 +980,24 @@ const Closing: Page = () => (
   </div>
 );
 
+// ---------- divisórias: uma por apresentador ----------
+
+const PartDivider = ({ n, title, presenter }: { n: number; title: string; presenter: string }) => (
+  <div style={{ ...fill, padding: `${PAD}px`, background: 'var(--osd-accent)', color: '#ffffff' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <Chip>PARTE {n} DE 4</Chip>
+      <Toggle />
+    </div>
+    <div style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.15, margin: 'auto 0' }}>{title}</div>
+    <LinkRow label="APRESENTAÇÃO">{presenter}</LinkRow>
+  </div>
+);
+
+const Part1: Page = () => <PartDivider n={1} title="O problema, a câmera e a homografia" presenter="João Pedro Schmidt Cordeiro" />;
+const Part2: Page = () => <PartDivider n={2} title="Pipeline, deduplicação e gabarito" presenter="Leonardo Fonseca Franchini" />;
+const Part3: Page = () => <PartDivider n={3} title="Experimentos e resultados" presenter="Anderson Simioni Assunção" />;
+const Part4: Page = () => <PartDivider n={4} title="Análise, conclusões e código" presenter="Francisco Bortolanza" />;
+
 export const meta: SlideMeta = {
   title: 'count-people · Visão Computacional',
   createdAt: '2026-11-27T19:25:31.441Z',
@@ -987,15 +1005,19 @@ export const meta: SlideMeta = {
 
 export default [
   Cover,
+  Part1,
   Problem,
   Camera,
   Homography,
+  Part2,
   Pipeline,
   Dedup,
   GroundTruth,
+  Part3,
   Experiments,
   Results,
   DedupEffect,
+  Part4,
   Analysis,
   Meeting2611,
   Conclusions,
@@ -1008,7 +1030,9 @@ export default [
 // Speaker notes, index-aligned with the page array above (undefined = page without notes).
 export const notes: (string | undefined)[] = [
   `Somos Anderson, Francisco, João Pedro e Leonardo. Este é o count-people: contar quantas pessoas há no auditório usando a câmera que já está lá.
-Vamos mostrar como contar cada pessoa uma vez só, mesmo vista por várias imagens, e comparar um detector clássico com modelos multimodais nessa tarefa.`, // Cover
+Vamos mostrar como contar cada pessoa uma vez só, mesmo vista por várias imagens, e comparar um detector clássico com modelos multimodais nessa tarefa.
+São quatro partes, e cada um apresenta o que fez.`, // Cover
+  `Eu sou o João Pedro. Começo pelo problema, pela câmera e pela ideia que liga as 12 vistas.`, // Part1
   `A pergunta é simples: quantas pessoas há no auditório agora?
 A sala já tem uma câmera PTZ, que filma os eventos. Queremos responder com ela, sem instalar nada.
 O problema é que nenhuma vista mostra a plateia inteira com resolução: no fundo, numa vista ampla, uma pessoa tem 40 a 80 pixels.
@@ -1023,7 +1047,9 @@ E a câmera é do auditório: antes de capturar, conferimos se não há evento, 
 Por isso não existe paralaxe, e uma matriz 3×3 leva qualquer pixel de uma vista ao mesmo ponto da sala na outra, em qualquer profundidade.
 Não lemos nada da câmera: estimamos a matriz das próprias fotos, com SIFT e RANSAC.
 O truque foi somar os casamentos dos 7 ciclos. Parede e cadeira casam em todos; quem se mexeu, em um só. Com um ciclo, metade dos pares era instável.
-Conferência sem gabarito: a mesma pessoa projetada cai a 4 a 6 px dela mesma na outra vista.`, // Homography
+Conferência sem gabarito: a mesma pessoa projetada cai a 4 a 6 px dela mesma na outra vista.
+Com as homografias prontas, passo para o Leonardo, que mostra o pipeline montado sobre elas.`, // Homography
+  `Eu sou o Leonardo. Mostro o pipeline, como cada pessoa é contada uma vez só e como montamos o gabarito.`, // Part2
   `Este é o pipeline, igual para os três experimentos.
 Entram as 12 imagens de um ciclo. Um método de detecção acha as pessoas em cada vista e escreve sempre o mesmo arquivo, o detections.csv, com a caixa, um ponto-âncora e um score.
 A deduplicação lê só esse arquivo e devolve o total.
@@ -1036,7 +1062,9 @@ Sem isso, somar as vistas contava quase metade das pessoas duas vezes.`, // Dedu
   `Para comparar métodos, precisávamos saber quantas pessoas havia de fato. Fizemos um rotulador próprio, que roda só na máquina de quem rotula.
 Em cada vista, marcamos um ponto na cabeça de cada pessoa. Quem já foi marcado em outra vista aparece como fantasma, projetado pela mesma homografia, e um clique liga os dois pontos à mesma pessoa.
 Rotulamos do zero, sem as saídas de nenhum método na tela, para o gabarito não favorecer ninguém. Contamos toda pessoa visível, sentada ou em pé.
-São 8 ciclos de 12 vistas, com 950 cabeças marcadas à mão: 2 para desenvolvimento, onde escolhemos tudo; os outros 6 para teste, rodado uma vez só no fim: 3 com a sala quase vazia, 2 da mesma reunião e 1 de outra reunião, 26/11, rotulado com tudo já congelado.`, // GroundTruth
+São 8 ciclos de 12 vistas, com 950 cabeças marcadas à mão: 2 para desenvolvimento, onde escolhemos tudo; os outros 6 para teste, rodado uma vez só no fim: 3 com a sala quase vazia, 2 da mesma reunião e 1 de outra reunião, 26/11, rotulado com tudo já congelado.
+Com o gabarito pronto, passo para o Anderson, que apresenta os detectores e os resultados.`, // GroundTruth
+  `Eu sou o Anderson. Apresento os três detectores que comparamos e os resultados do teste.`, // Part3
   `Começo pelo YOLO, o detector convolucional: YOLO26m-pose pré-treinado, sem nenhum treino nosso. Roda local numa GPU de 6 GB.
 Olha cada vista inteira e em blocos, porque no fundo da sala uma pessoa tem 40 a 80 px.
 A primeira versão contava a mais: caixas repetidas e pedaços de corpo cortados pela borda. Exigir um ponto do rosto e descartar o que o bloco corta resolveu; no desenvolvimento, o erro médio caiu de 7 para 1 pessoa por ciclo.
@@ -1050,7 +1078,9 @@ O melhor número é do YOLO + Qwen 4B, 2,2. Mas são duas pessoas de diferença 
 E olhando pessoa por pessoa, o Qwen não filtrou nenhum erro do YOLO: a pessoa a mais veio de baixar a confiança do YOLO, e o Qwen só aprovou.`, // Results
   `Antes de comparar detectores, o que mais pesa é contar cada pessoa uma vez.
 Com as mesmas detecções do YOLO, somar as 12 vistas erra por 29,5 pessoas por ciclo, e por 44 a 66 nos ciclos cheios. Deduplicando pela homografia, o erro médio cai para 2,5.
-Nenhuma troca de detector chega perto dessa diferença.`, // DedupEffect
+Nenhuma troca de detector chega perto dessa diferença.
+Passo para o Francisco, que mostra onde cada método ainda erra.`, // DedupEffect
+  `Eu sou o Francisco. Mostro onde cada método erra, a reunião de 26/11, o que concluímos e como usar o código.`, // Part4
   `Aqui está o F1 por vista, que separa onde cada método erra.
 Os métodos com YOLO ficam parecidos em todas as vistas. O ajuste resolveu os close-ups: G foi de 0,53 para 1,00.
 O Qwen 27B sozinho cai justo nos close-ups, onde as pessoas são maiores: em G, responde que não há ninguém, mesmo vendo a vista inteira.

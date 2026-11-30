@@ -44,13 +44,13 @@ if (typeof document !== 'undefined') {
 const N = {
   // The 6 complete test cycles: 01/10 (3, near-empty room), 22/10 20h27 and 20h32, 26/11 20h06.
   test: {
-    naive: { mae: 29.5, e2006: 64 },
-    yoloPretune: { mae: 7.2, f1: 0.88, e2006: 13 },
-    yolo: { mae: 2.5, f1: 0.93, e2006: 0 },
-    qwen4b: { mae: 31.7, f1: 0.68, e2006: 53 },
-    qwen27b: { mae: 13.7, f1: 0.74, e2006: 26 },
-    yoloQwen4b: { mae: 2.2, f1: 0.93, e2006: 1 },
-    yoloQwen27b: { mae: 2.3, f1: 0.93, e2006: 1 },
+    naive: { mae: 29.5 },
+    yoloPretune: { mae: 7.2, f1: 0.88 },
+    yolo: { mae: 2.5, f1: 0.93 },
+    qwen4b: { mae: 31.7, f1: 0.68 },
+    qwen27b: { mae: 13.7, f1: 0.74 },
+    yoloQwen4b: { mae: 2.2, f1: 0.93 },
+    yoloQwen27b: { mae: 2.3, f1: 0.93 },
   },
   f1PerView: {
     yoloPretune: [0.94, 0.82, 0.91, 0.96, 0.94, 0.89, 0.53, 0.89, 0.87, 0.88, 0.88, 0.83],
@@ -805,7 +805,7 @@ const Meeting2611: Page = () => {
   const x = (m: number) => 80 + ((CHART_W - 100) * m) / 100;
   const y = (n: number) => CHART_H - 40 - ((CHART_H - 80) * n) / 120;
   return (
-    <Slide eyebrow="OUTRA REUNIÃO" title="26/11: o mesmo resultado, noutra reunião">
+    <Slide eyebrow="REUNIÃO DE 26/11" title="Uma reunião inteira: a sala enche e esvazia">
       <div style={{ display: 'flex', gap: 48 }}>
         <LegendItem color={yolo2611} filled>
           YOLO ajustado
@@ -837,12 +837,7 @@ const Meeting2611: Page = () => {
         </text>
       </svg>
       <p style={{ fontSize: 26, color: soft, margin: '16px 0 0' }}>
-        <b style={{ color: 'var(--osd-text)' }}>
-          Ciclo de teste das 20h06 ({N.groundTruth.test2006} pessoas): YOLO {signed(N.test.yolo.e2006)} · YOLO + Qwen{' '}
-          {signed(N.test.yoloQwen4b.e2006)} · Qwen 27B sozinho {signed(N.test.qwen27b.e2006)} · soma das vistas{' '}
-          {signed(N.test.naive.e2006)}.
-        </b>{' '}
-        Nos 13 ciclos, nada foi ajustado, e o Qwen aprovou {N.meeting2611.approved4b.kept} de {N.meeting2611.approved4b.of}{' '}
+        13 ciclos de 26/11, das 19h03 às 20h35, sem nenhum ajuste novo. O Qwen aprovou {N.meeting2611.approved4b.kept} de {N.meeting2611.approved4b.of}{' '}
         recortes do YOLO.
       </p>
     </Slide>
@@ -1063,7 +1058,6 @@ No terceiro, os dois juntos: o YOLO propõe candidatos com confiança mais baixa
 O YOLO ajustado erra por 2,5 pessoas em média; antes do ajuste, por 7,2.
 O Qwen sozinho perde feio: 13,7 com o 27B e 31,7 com o 4B, que inventa dezenas de pessoas.
 O melhor número é do YOLO + Qwen 4B, 2,2. Mas são duas pessoas de diferença em seis ciclos: chamamos isso de empate, não de vitória.
-E a ordem é a mesma nas duas reuniões: em 26/11, o YOLO acertou o total e o YOLO + Qwen errou por uma.
 E olhando pessoa por pessoa, o Qwen não filtrou nenhum erro do YOLO: a pessoa a mais veio de baixar a confiança do YOLO, e o Qwen só aprovou.`, // Results
   `Antes de comparar detectores, o que mais pesa é contar cada pessoa uma vez.
 Com as mesmas detecções do YOLO, somar as 12 vistas erra por 29,5 pessoas por ciclo, e por 44 a 66 nos ciclos cheios. Deduplicando pela homografia, o erro médio cai para 2,5.
@@ -1073,9 +1067,7 @@ Os métodos com YOLO ficam parecidos em todas as vistas. O ajuste resolveu os cl
 O Qwen 27B sozinho cai justo nos close-ups, onde as pessoas são maiores: em G, responde que não há ninguém, mesmo vendo a vista inteira.
 E o erro que todos os métodos com YOLO dividem é gente em pé: às 20h32, com 28 pessoas em pé, eles deixam de contar 20 a 22. Nenhum ciclo de desenvolvimento tinha gente em pé marcada, então o ajuste nunca viu esse caso.`, // Analysis
   `Por fim, outra reunião: 13 ciclos de 26/11, das 19h03 às 20h35. Rodamos o sistema sem mudar nada, e a curva conta a história do evento: a sala enche até umas 114 pessoas e esvazia em poucos minutos depois das 20h30.
-Um desses ciclos, o das 20h06, nós rotulamos depois de tudo congelado, com 111 pessoas, e ele é um dos ciclos de teste. Nele, o YOLO acertou o total, o YOLO + Qwen errou por uma pessoa, o Qwen 27B sozinho contou 26 a mais, e somar as vistas, 64 a mais.
-Numa reunião que nenhum método tinha visto, a conclusão não muda.
-E a linha laranja, o YOLO + Qwen 4B, quase coincide com a do YOLO: o Qwen aprovou 1513 de 1516 recortes. É o mesmo resultado do teste, agora em outra reunião: ele não corrige o YOLO.`, // Meeting2611
+E a linha laranja, o YOLO + Qwen 4B, quase coincide com a do YOLO: o Qwen aprovou 1513 de 1516 recortes. Ele não corrige o YOLO.`, // Meeting2611
   `Fechando em cinco pontos.
 Um: a deduplicação entre vistas é o que mais pesa, de 29,5 para 2,5.
 Dois: o YOLO ajustado é o melhor custo-benefício, sem treino nenhum.
@@ -1083,7 +1075,7 @@ Três: o multimodal sozinho perde para o YOLO, mesmo com 27 bilhões de parâmet
 Quatro: YOLO + Qwen empata com o YOLO. O que sobra de erro no YOLO são pedaços de gente de verdade, e um "é uma pessoa?" aprova esses pedaços.
 Cinco: o erro que sobra é gente em pé.`, // Conclusions
   `Os limites destes números.
-Quase tudo vem de uma reunião, a de 22/10. O ciclo de teste de 26/11 confirmou o resultado noutra reunião, mas é um ciclo só.
+Quase tudo vem de uma reunião, a de 22/10.
 São 6 ciclos de teste, então 1 ou 2 pessoas de diferença entre métodos é ruído.
 Cada ciclo teve um anotador só, e não medimos o erro humano.
 O próximo passo já está capturado: os outros 12 ciclos de 26/11. Rotulados, eles ampliam o teste com a segunda reunião.`, // Limitations

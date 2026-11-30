@@ -38,7 +38,6 @@ Nos seis ciclos de teste (01/10, com a sala quase vazia; 22/10 às 20h27 e 20h32
 - A deduplicação entre vistas é o que mais pesa: somar as vistas erra por 29,5 pessoas por ciclo (44 a 66 nos ciclos cheios), e contar cada pessoa uma vez leva o erro a 2,5.
 - O YOLO ajustado é o melhor custo-benefício. O Qwen sozinho perde para ele, e YOLO + Qwen empata com ele.
 - O erro que sobra é gente em pé: às 20h32, com 28 pessoas em pé, os métodos com YOLO deixam de contar 20 a 22 pessoas.
-- No ciclo de teste da outra reunião (26/11, 111 pessoas), a ordem se repete: YOLO 0, YOLO + Qwen +1, Qwen sozinho +26 e +53, soma das vistas +64.
 - O desenvolvimento e dois dos três ciclos cheios de teste vêm da mesma reunião, então o teste ainda é otimista para outras reuniões.
 
 Configurações, tabelas completas, limitações e como reproduzir: [docs/experimentos.md](docs/experimentos.md). Em 26/11 foram capturados 13 ciclos de outra reunião: o das 20h06 tem gabarito e é um dos ciclos de teste, e os outros 12, sem gabarito, mostram a lotação ao longo do evento.

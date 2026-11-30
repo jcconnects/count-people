@@ -30,7 +30,7 @@ Conferindo os recortes do YOLO, ele empata com o YOLO: 2,2 e 2,3 contra 2,5. O q
 Gente em pé: às 20h32, com 28 pessoas em pé, os métodos com YOLO deixam de contar 20 a 22. Nenhum ciclo de desenvolvimento tem gente em pé marcada, então isso ainda não foi atacado.
 
 **O teste é confiável?**
-Tudo foi escolhido no desenvolvimento, e o teste rodou uma vez. O teste tem 6 ciclos: três com a sala quase vazia e três cheios, dois deles da mesma reunião do desenvolvimento, com 30 a 45 minutos de diferença, então o teste ainda é otimista; e com 6 ciclos, diferenças de 1 ou 2 pessoas estão dentro do ruído. Por isso um dos ciclos cheios de teste é de outra reunião, 26/11 às 20h06, rotulado com tudo congelado: nele a ordem se repetiu (YOLO 0, YOLO + Qwen +1, Qwen 27B +26, soma +64 em 111 pessoas).
+Tudo foi escolhido no desenvolvimento, e o teste rodou uma vez. O teste tem 6 ciclos: três com a sala quase vazia e três cheios, dois deles da mesma reunião do desenvolvimento, com 30 a 45 minutos de diferença, então o teste ainda é otimista; e com 6 ciclos, diferenças de 1 ou 2 pessoas estão dentro do ruído. Um dos ciclos cheios de teste é de outra reunião, 26/11 às 20h06, rotulado com tudo já congelado.
 
 **Como fizeram o gabarito?**
 Num rotulador próprio: um ponto por cabeça em cada vista, ligado entre as vistas por "fantasmas" projetados pela mesma homografia. Foi rotulado do zero, sem as saídas dos métodos na tela, contando toda pessoa visível, sentada ou em pé. Cada ciclo tem um anotador só, então a concordância humana não foi medida.

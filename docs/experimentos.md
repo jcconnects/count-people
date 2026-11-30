@@ -146,10 +146,9 @@ Erro (previsto − gabarito) em cada ciclo:
 | 22/10 20h32 | 125 | +44 | +16 | −12 | +63 | +38 | −10 | −10 |
 | 26/11 20h06 | 111 | +64 | +13 | 0 | +53 | +26 | +1 | +1 |
 
-- A ordem dos métodos é a mesma em todos os ciclos cheios, inclusive no de 26/11, de outra reunião.
+- A ordem dos métodos é a mesma em todos os ciclos cheios.
 - O MAE junta ciclos de 1 a 125 pessoas, e com a sala cheia o erro por ciclo é maior que a média: a tabela acima mostra cada um.
 - Com a sala quase vazia, os métodos com YOLO ficam a no máximo 2 pessoas do gabarito. Os erros vêm de quem está cortado pela borda de cima ou num canto das vistas L, D, E e I. O Qwen3.5-4B inventa gente, e o Qwen3.8-27B quase não vê ninguém.
-- O erro zero do YOLO em 26/11 esconde erros que se compensam: 7 pessoas perdidas e 5 inventadas.
 - Ninguém foi marcado em pé às 20h06, então esse ciclo não diz nada sobre a falha das 20h32.
 - O Qwen sozinho e o YOLO antes do ajuste rodaram no ciclo de 26/11 em 29/11, com o mesmo código e os mesmos modelos do teste (o YOLO antigo pelo commit `c9df6f6`, com o `dedup.py` atual).
 
@@ -212,7 +211,7 @@ Na primeira rodada, os anotadores divergiram em 18h23 e 18h55 (3 contra 1 pessoa
 
 ## Limitações
 
-- O desenvolvimento e dois dos três ciclos cheios de teste vêm da mesma reunião, com 30 a 45 minutos de diferença: mesmas pessoas, cadeiras e luz. O ciclo de teste de 26/11 atenua isso (a ordem dos métodos se repetiu e o YOLO ajustado não piorou), mas é um ciclo só.
+- O desenvolvimento e dois dos três ciclos cheios de teste vêm da mesma reunião, com 30 a 45 minutos de diferença: mesmas pessoas, cadeiras e luz.
 - O teste do YOLO de antes do ajuste foi visto durante o ajuste (uma rodada por versão), embora as escolhas tenham sido feitas só no desenvolvimento.
 - O raio de "mesma pessoa" da deduplicação (0,75) também foi escolhido no desenvolvimento. Ele vale para todos os métodos, mas é mais um parâmetro tirado da mesma reunião do teste.
 - São 6 ciclos de teste; diferenças de uma ou duas pessoas entre métodos estão dentro do ruído. O MAE junta ciclos de 1 a 125 pessoas, então numa sala cheia o erro por ciclo é maior que ele.

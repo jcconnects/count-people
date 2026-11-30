@@ -16,7 +16,7 @@ description: Terminar o relatório em Typst (report/relatorio.typ), escrevendo o
    - escreva cada número do texto com as funções de `common.typ`, como `#fmt(mae("yolo", "test"))`, para ele sempre bater com as tabelas;
    - cite com `@chave`, usando `report/refs.bib`. Referência nova entra no `refs.bib` com os dados conferidos na fonte original (DOI ou página oficial).
 3. Figuras: cada `placeholder(...)` vira um diagrama desenhado em Typst ou uma imagem sintética.
-4. Seção Uso de IA generativa: cada integrante escreve a ferramenta que usou, os prompts principais e uma explicação, arquivo por arquivo, do código que a IA gerou. É regra da disciplina (`docs/entrega.md`).
+4. Seção Uso de IA generativa: a ferramenta usada e uma explicação, arquivo por arquivo, do código que a IA gerou. É regra da disciplina (`docs/entrega.md`).
 5. Seção Links: o link do Google Slides vem de `finish-slides`, e o do YouTube de `record-video`.
 
 ## Pronto quando

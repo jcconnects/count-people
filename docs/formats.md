@@ -69,10 +69,8 @@ Métodos e pastas: `results/yolo/`, `results/qwen/` (multimodal) e `results/yolo
 
 ```json
 {"dev": ["20261022_1943", "20261022_2001"],
- "test": ["20261022_2027", "20261022_2032"],
- "empty": ["20261001_"]}
+ "test": ["20261001_1823", "20261001_1855", "20261001_1907", "20261022_2027", "20261022_2032", "20261126_2006"]}
 ```
 
 - `dev`: limiares e parâmetros só são ajustados aqui.
-- `test`: reservado para a tabela final. Ninguém ajusta nada olhando para ele.
-- `empty`: sala quase vazia, para medir falsos positivos.
+- `test`: reservado para a tabela final. Ninguém ajusta nada olhando para ele. Junta a sala quase vazia (01/10), dois ciclos de 22/10 e um de outra reunião (26/11), num MAE só.

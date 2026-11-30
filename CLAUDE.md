@@ -9,7 +9,7 @@ Plano v2 (2026-11-22): `12 imagens ─► detecção ─► detections.csv ─�
 1. Captura: `capture_presets.py`. Pronta.
 2. Detecção, três experimentos que só trocam esta etapa: YOLO (`occupancy/yolo/`), Qwen por grounding (`occupancy/multimodal/ground.py`) e YOLO + Qwen verificando recortes (`occupancy/multimodal/verify.py`). Todos escrevem `results/<método>/<run>/detections.csv`. O YOLO roda local; o Qwen, no servidor Ollama da universidade (`OLLAMA_URL` no `.env`) ou na GPU local. Feitos; resultados em `docs/experimentos.md`.
 3. Deduplicação: `occupancy/dedup.py`, comum a todos, com as homografias entre vistas de `occupancy/yolo/calibration.json`. Pronta.
-4. Avaliação: `evaluation/evaluate.py` contra o gabarito por pessoa, rotulado com `evaluation/annotator/`. 8 ciclos rotulados; divisão em `evaluation/splits.json`, e o teste só roda com tudo congelado.
+4. Avaliação: `evaluation/evaluate.py` contra o gabarito por pessoa, rotulado com `evaluation/annotator/`. 8 ciclos rotulados (7 de 22/10 e 01/10, 1 de 26/11); divisão em `evaluation/splits.json`, e o teste só roda com tudo congelado.
 
 O mapa de cadeiras saiu do plano em 2026-11-22 e a visão computacional clássica em 2026-10-09; os motivos estão em `docs/pipeline.md`. Todas as etapas usam as mesmas 12 vistas, os presets `COUNT_A` a `COUNT_L` da câmera. Um preset volta sempre ao mesmo enquadramento, e é isso que permite calibrar as homografias uma vez.
 

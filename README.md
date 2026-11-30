@@ -17,30 +17,31 @@ Plano v2 (2026-11-22). Todas as etapas trabalham sobre as mesmas doze vistas fix
 | 1. Pegar imagens | Passa a câmera por cada preset `COUNT_` e salva um snapshot de cada um | Pronta: `capture_presets.py` |
 | 2. Detecção | Acha as pessoas em cada vista. Três experimentos: YOLO, Qwen sozinho e YOLO + Qwen | Feita: [`occupancy/yolo/`](occupancy/yolo/README.md) e `occupancy/multimodal/` |
 | 3. Deduplicação | Conta cada pessoa uma vez, com as homografias entre vistas | Pronta: `occupancy/dedup.py` |
-| 4. Avaliação | Compara cada experimento com o gabarito por pessoa | Feita: 8 ciclos rotulados e teste rodado uma vez, com `evaluation/` |
+| 4. Avaliação | Compara cada experimento com o gabarito por pessoa | Feita: 8 ciclos rotulados de 12 vistas (950 cabeças), de duas reuniões, e teste rodado uma vez, com `evaluation/` |
 
 Detalhes das etapas, métricas e decisões: [docs/pipeline.md](docs/pipeline.md). Os arquivos que ligam uma etapa à outra: [docs/formats.md](docs/formats.md).
 
 ## Resultados
 
-Nos dois ciclos de teste (reunião de 22/10, 20h27 e 20h32, ~125 pessoas cada), com tudo escolhido antes nos ciclos de desenvolvimento:
+Nos seis ciclos de teste (01/10, com a sala quase vazia; 22/10 às 20h27 e 20h32; e 26/11 às 20h06, de outra reunião; de 1 a 125 pessoas), com tudo escolhido antes nos ciclos de desenvolvimento:
 
 | Método | Erro médio no total (MAE) | F1 por imagem |
 |---|---|---|
-| Soma das 12 vistas do YOLO ajustado, sem deduplicar | 55,0 | – |
-| YOLO antes do ajuste | 14,5 | 0,87 |
-| YOLO ajustado | 6,0 | 0,92 |
-| Qwen3.5-4B sozinho | 64,5 | 0,67 |
-| Qwen3.8-27B sozinho | 25,5 | 0,72 |
-| YOLO + Qwen3.5-4B | 5,0 | 0,92 |
-| YOLO + Qwen3.8-27B | 5,5 | 0,92 |
+| Soma das 12 vistas do YOLO ajustado, sem deduplicar | 29,5 | – |
+| YOLO antes do ajuste | 7,2 | 0,88 |
+| YOLO ajustado | 2,5 | 0,93 |
+| Qwen3.5-4B sozinho | 31,7 | 0,68 |
+| Qwen3.8-27B sozinho | 13,7 | 0,74 |
+| YOLO + Qwen3.5-4B | 2,2 | 0,93 |
+| YOLO + Qwen3.8-27B | 2,3 | 0,93 |
 
-- A deduplicação entre vistas é o que mais pesa: somar as vistas erra por ~55 pessoas, e contar cada pessoa uma vez leva o erro a ~6.
+- A deduplicação entre vistas é o que mais pesa: somar as vistas erra por 29,5 pessoas por ciclo (44 a 66 nos ciclos cheios), e contar cada pessoa uma vez leva o erro a 2,5.
 - O YOLO ajustado é o melhor custo-benefício. O Qwen sozinho perde para ele, e YOLO + Qwen empata com ele.
 - O erro que sobra é gente em pé: às 20h32, com 28 pessoas em pé, os métodos com YOLO deixam de contar 20 a 22 pessoas.
-- Desenvolvimento e teste vêm da mesma reunião, então o teste é otimista para outras reuniões.
+- No ciclo de teste da outra reunião (26/11, 111 pessoas), a ordem se repete: YOLO 0, YOLO + Qwen +1, Qwen sozinho +26 e +53, soma das vistas +64.
+- O desenvolvimento e dois dos três ciclos cheios de teste vêm da mesma reunião, então o teste ainda é otimista para outras reuniões.
 
-Configurações, tabelas completas, limitações e como reproduzir: [docs/experimentos.md](docs/experimentos.md). Em 26/11 foram capturados mais 13 ciclos de outra reunião, ainda sem gabarito; as contagens do YOLO estão em `results/yolo/room_counts.csv`.
+Configurações, tabelas completas, limitações e como reproduzir: [docs/experimentos.md](docs/experimentos.md). Em 26/11 foram capturados 13 ciclos de outra reunião: o das 20h06 tem gabarito e é um dos ciclos de teste, e os outros 12, sem gabarito, mostram a lotação ao longo do evento.
 
 ## Modelos
 
@@ -61,7 +62,7 @@ A disciplina pede que o uso de IA generativa seja declarado. A equipe usou o Cla
 - redigir a documentação e as mensagens de commit;
 - montar os esqueletos do relatório, do pôster e dos slides.
 
-O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md) e nos READMEs das pastas. Os prompts usados estão no relatório.
+O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md), nos READMEs das pastas e, arquivo por arquivo, na seção Uso de IA generativa do relatório.
 
 ## Equipe
 
@@ -105,7 +106,7 @@ typst compile --root . --font-path report/fonts report/relatorio.typ   # -> repo
 typst compile --root . --font-path report/fonts report/poster.typ      # pôster A1 -> report/poster.pdf
 ```
 
-Com `typst watch` no lugar de `compile`, o PDF é refeito a cada vez que o arquivo é salvo.
+Com `typst watch` no lugar de `compile`, o PDF é refeito a cada vez que o arquivo é salvo. Para a versão entregue, com as fotos anonimizadas de `docs/imgs/entrega/` (fora do git), acrescente `--input photos=1`; sem ele, desenhos ocupam o lugar das fotos.
 
 Os slides são feitos com o [open-slide](https://open-slide.dev), em React, no deck `slides/slides/count-people/`. Precisam do Node 20.19+ ou 22.12+:
 

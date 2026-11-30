@@ -14,7 +14,7 @@ Os arquivos entre as etapas estão em [formats.md](formats.md). Quem cuida de ca
 `capture_presets.py` chama cada preset `COUNT_` (duas vezes, por causa do foco), espera a imagem estabilizar e a salva.
 
 - Saída: `snapshots/<run>/COUNT_X.jpg` (1920×1080) e um `manifest.json` com os IDs dos presets, os horários de captura e se cada imagem estabilizou. Um ciclo leva ~90 s.
-- Dados existentes: 7 ciclos completos e 1 parcial (`20261001_192304`, só A–C). Três de 01/10 com a sala quase vazia (1 a 4 pessoas) e quatro de 22/10 durante uma reunião.
+- Dados existentes: 7 ciclos completos. Três de 01/10 com a sala quase vazia (1 a 3 pessoas) e quatro de 22/10 durante uma reunião.
 
 ## 2. Detecção: um método por experimento
 
@@ -55,7 +55,8 @@ Resultados e verificação da deduplicação sem gabarito: [yolo-results.md](yol
 | 22/10 20h01 | Desenvolvimento | francisco |
 | 22/10 20h27 | Teste | leo |
 | 22/10 20h32 | Teste (mais gente em pé) | francisco |
-| 01/10, 4 ciclos | Falso positivo (sala quase vazia) | francisco |
+| 01/10, 3 ciclos | Teste (sala quase vazia) | francisco |
+| 26/11 20h06 | Teste (outra reunião) | francisco |
 
 ## Por que o mapa de cadeiras saiu (2026-11-22)
 

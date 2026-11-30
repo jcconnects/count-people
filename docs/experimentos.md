@@ -16,9 +16,11 @@ Quantas pessoas há no auditório num dado momento, a partir das 12 vistas da c�
 | 22/10 20h01 | Reunião | Desenvolvimento | francisco, 129 pessoas |
 | 22/10 20h27 | Reunião | Teste | leo, 124 pessoas |
 | 22/10 20h32 | Reunião, 28 pessoas em pé | Teste | francisco, 125 pessoas |
-| 01/10 18h23, 18h55, 19h07, 19h23 | Sala quase vazia | Falsos positivos | francisco, 3, 3, 1 e 3 pessoas |
+| 01/10 18h23, 18h55, 19h07 | Sala quase vazia | Teste | francisco, 3, 3 e 1 pessoas |
+| 26/11 20h06 | Outra reunião, perto do pico | Teste | francisco, 111 pessoas, rotulado com tudo congelado |
 
-- Um ciclo tem as 12 vistas, capturadas em sequência pela câmera (~90 s). O 01/10 19h23 tem só 3 vistas.
+- Um ciclo tem as 12 vistas, capturadas em sequência pela câmera (~90 s).
+- Gabarito: 8 ciclos de 12 vistas, 950 pontos de cabeça em 617 pessoas (somando os ciclos). O dataset todo tem 20 ciclos e 240 imagens.
 - Gabarito rotulado do zero no [rotulador](../evaluation/annotator/README.md): um ponto na cabeça de cada pessoa em cada vista em que ela aparece, com a mesma pessoa ligada entre as vistas. Conta todo mundo que aparece, sentado ou em pé.
 - Divisão em `evaluation/splits.json`. Tudo foi escolhido só nos ciclos de desenvolvimento e congelado antes de rodar o teste, uma única vez.
 
@@ -117,28 +119,47 @@ Os ajustes em si estão no código, mas a escolha deles ainda não é reproduzí
 
 ## Resultados
 
-### Teste (20h27 e 20h32)
+### Teste (01/10, 22/10 20h27 e 20h32, 26/11 20h06)
 
-| Método | Erro 20h27 | Erro 20h32 | MAE | Não contadas | Contadas 2+ vezes | Falsos positivos | F1 por imagem | s por ciclo |
+Seis ciclos rodados uma vez, com tudo escolhido antes no desenvolvimento: três de 01/10, com a sala quase vazia; dois da reunião de 22/10; e um de outra reunião, 26/11, rotulado depois que todos os métodos já estavam congelados.
+
+| Método | MAE | Não contadas | Contadas 2+ vezes | Falsos positivos | F1 por imagem | s por ciclo |
+|---|---|---|---|---|---|---|
+| Soma das vistas, sem deduplicar (YOLO ajustado) | 29,5 | – | – | – | – | – |
+| YOLO antes do ajuste | 7,2 | 37 | 17 | 62 | 0,88 | 67 |
+| YOLO ajustado | 2,5 | 40 | 10 | 18 | 0,93 | 121 |
+| Qwen3.5-4B sozinho | 31,7 | 68 | 20 | 237 | 0,68 | 84 |
+| Qwen3.8-27B sozinho | 13,7 | 82 | 21 | 133 | 0,74 | 103 |
+| **YOLO + Qwen3.5-4B** | **2,2** | 38 | 10 | 18 | 0,93 | 140 |
+| YOLO + Qwen3.8-27B | 2,3 | 38 | 10 | 19 | 0,93 | 220 |
+
+As colunas por pessoa somam os 6 ciclos. O F1 por imagem junta as 12 vistas dos 6 ciclos. O tempo é a média dos 4 ciclos de 22/10, medidos nas mesmas condições; nos de YOLO + Qwen, inclui rodar o YOLO de novo na CPU. Os tempos de 26/11 ficam fora porque foram medidos em outras máquinas.
+
+Erro (previsto − gabarito) em cada ciclo:
+
+| Ciclo | Pessoas | Soma das vistas | YOLO antes | YOLO | Qwen 4B | Qwen 27B | YOLO + Qwen 4B | YOLO + Qwen 27B |
 |---|---|---|---|---|---|---|---|---|
-| Soma das vistas, sem deduplicar (YOLO ajustado) | +66 | +44 | 55,0 | – | – | – | – | – |
-| YOLO antes do ajuste | +13 | +16 | 14,5 | 12 / 16 | 4 / 10 | 21 / 21 | 0,87 | 67 |
-| YOLO ajustado | 0 | −12 | 6,0 | 10 / 22 | 2 / 5 | 8 / 4 | 0,92 | 121 |
-| Qwen3.5-4B sozinho | +66 | +63 | 64,5 | 25 / 22 | 3 / 9 | 88 / 75 | 0,67 | 84 |
-| Qwen3.8-27B sozinho | +13 | +38 | 25,5 | 42 / 21 | 4 / 15 | 51 / 44 | 0,72 | 103 |
-| **YOLO + Qwen3.5-4B** | 0 | −10 | **5,0** | 10 / 20 | 2 / 5 | 8 / 4 | 0,92 | 140 |
-| YOLO + Qwen3.8-27B | +1 | −10 | 5,5 | 10 / 20 | 2 / 5 | 9 / 4 | 0,92 | 220 |
+| 01/10 18h23 | 3 | −1 | 0 | −1 | +1 | −3 | −1 | −1 |
+| 01/10 18h55 | 3 | +2 | +1 | +2 | +5 | −1 | +1 | +1 |
+| 01/10 19h07 | 1 | 0 | 0 | 0 | +2 | −1 | 0 | 0 |
+| 22/10 20h27 | 124 | +66 | +13 | 0 | +66 | +13 | 0 | +1 |
+| 22/10 20h32 | 125 | +44 | +16 | −12 | +63 | +38 | −10 | −10 |
+| 26/11 20h06 | 111 | +64 | +13 | 0 | +53 | +26 | +1 | +1 |
 
-Os pares de números são 20h27 / 20h32. O F1 por imagem junta as 12 vistas dos dois ciclos. O tempo é a média por ciclo cheio; nos de YOLO + Qwen, inclui rodar o YOLO de novo na CPU.
+- A ordem dos métodos é a mesma em todos os ciclos cheios.
+- O MAE junta ciclos de 1 a 125 pessoas, e com a sala cheia o erro por ciclo é maior que a média: a tabela acima mostra cada um.
+- Com a sala quase vazia, os métodos com YOLO ficam a no máximo 2 pessoas do gabarito. Os erros vêm de quem está cortado pela borda de cima ou num canto das vistas L, D, E e I. O Qwen3.5-4B inventa gente, e o Qwen3.8-27B quase não vê ninguém.
+- Ninguém foi marcado em pé às 20h06, então esse ciclo não diz nada sobre a falha das 20h32.
+- O Qwen sozinho e o YOLO antes do ajuste rodaram no ciclo de 26/11 em 29/11, com o mesmo código e os mesmos modelos do teste (o YOLO antigo pelo commit `c9df6f6`, com o `dedup.py` atual).
 
 F1 por vista no teste:
 
 | Método | A | B | C | D | E | F | G | H | I | J | K | L |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| YOLO antes do ajuste | 0,97 | 0,78 | 0,92 | 0,96 | 0,96 | 0,82 | 0,53 | 0,84 | 0,88 | 0,87 | 0,86 | 0,82 |
-| YOLO ajustado | 0,98 | 0,90 | 0,87 | 0,96 | 0,89 | 0,83 | 1,00 | 1,00 | 0,98 | 0,94 | 0,86 | 0,88 |
-| Qwen3.8-27B sozinho | 0,79 | 0,58 | 0,38 | 0,65 | 0,59 | 0,25 | 0,00 | 0,47 | 0,75 | 0,72 | 0,79 | 0,79 |
-| YOLO + Qwen3.5-4B | 0,98 | 0,90 | 0,87 | 0,92 | 0,89 | 0,83 | 1,00 | 1,00 | 0,99 | 0,94 | 0,86 | 0,88 |
+| YOLO antes do ajuste | 0,94 | 0,82 | 0,91 | 0,96 | 0,94 | 0,89 | 0,53 | 0,89 | 0,87 | 0,88 | 0,88 | 0,83 |
+| YOLO ajustado | 0,97 | 0,91 | 0,88 | 0,94 | 0,84 | 0,91 | 1,00 | 1,00 | 0,97 | 0,96 | 0,89 | 0,89 |
+| Qwen3.8-27B sozinho | 0,78 | 0,65 | 0,48 | 0,69 | 0,55 | 0,25 | 0,00 | 0,40 | 0,76 | 0,80 | 0,81 | 0,80 |
+| YOLO + Qwen3.5-4B | 0,97 | 0,91 | 0,88 | 0,91 | 0,83 | 0,91 | 1,00 | 1,00 | 0,98 | 0,96 | 0,88 | 0,89 |
 
 ### Desenvolvimento (19h43 e 20h01)
 
@@ -163,37 +184,37 @@ Escolhas feitas aqui, antes do teste:
   Subir o limiar só derruba gente de verdade: o Qwen dá P(sim) > 0,9 a quase todo recorte. Ficou 0,5 nos dois.
 - **Blocos no grounding do Qwen3.8-27B** (`ground.py --tiles`). MAE no desenvolvimento: blocos em todas as vistas 8,0, só nas amplas 11,5, sem blocos 12,0. Ficou com blocos em todas as vistas.
 
-### Sala quase vazia (01/10)
-
-MAE nos 3 ciclos completos (19h23 tem só 3 vistas e não entra no total):
-
-| Método | 18h23 (3) | 18h55 (3) | 19h07 (1) | MAE |
-|---|---|---|---|---|
-| YOLO antes do ajuste | 3 | 4 | 1 | 0,3 |
-| YOLO ajustado | 2 | 5 | 1 | 1,0 |
-| Qwen3.5-4B sozinho | 4 | 8 | 3 | 2,7 |
-| Qwen3.8-27B sozinho | 0 | 2 | 0 | 1,7 |
-| YOLO + Qwen3.5-4B | 2 | 4 | 1 | 0,7 |
-| YOLO + Qwen3.8-27B | 2 | 4 | 1 | 0,7 |
-
-Com a sala quase vazia, todos ficam a 1 a 3 pessoas do gabarito. O Qwen3.5-4B inventa gente, e o Qwen3.8-27B não vê quase ninguém. Duas das três pessoas de 18h23 e de 18h55 estão cortadas pela borda de cima ou num canto das vistas L, D, E e I.
-
 Na primeira rodada, os anotadores divergiram em 18h23 e 18h55 (3 contra 1 pessoa): só um marcou as cabeças cortadas pela borda. Ficou o gabarito que segue o critério combinado. Cada ciclo ficou com um rótulo só, então a concordância humana não foi medida.
+
+### Reunião de 26/11 inteira
+
+13 ciclos de outra reunião, capturados das 19h03 às 20h35, rodados com tudo congelado: nenhum parâmetro foi mudado olhando para eles. Fora o das 20h06, não têm gabarito e não medem acerto; mostram o sistema acompanhando a lotação de um evento inteiro e permitem comparar os métodos entre si.
+
+| Ciclo | 19h03 | 19h24 | 19h28 | 19h40 | 19h47 | 19h54 | 20h06 | 20h09 | 20h15 | 20h31 | 20h32 | 20h33 | 20h35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| YOLO ajustado | 5 | 32 | 58 | 92 | 105 | 109 | 111 | 114 | 108 | 92 | 82 | 51 | 28 |
+| YOLO + Qwen3.5-4B | 5 | 32 | 59 | 94 | 106 | 111 | 112 | 117 | 110 | 93 | 81 | 51 | 28 |
+| YOLO + Qwen3.8-27B | 5 | 32 | 59 | 94 | 106 | 112 | 112 | 117 | 110 | 93 | 81 | 51 | 27 |
+
+- A sala enche em ~45 minutos, fica em torno de 110 pessoas por meia hora e esvazia em menos de 5 minutos depois das 20h30.
+- YOLO + Qwen fica a no máximo 3 pessoas do YOLO sozinho (média de 1,1 por ciclo com o 4B). O Qwen aprovou 1513 de 1516 recortes com o 4B e 1512 com o 27B (`candidates-2611.csv`): o mesmo comportamento do teste, numa reunião que nenhum método tinha visto. A pequena diferença vem da confiança mais baixa com que o YOLO propõe os candidatos.
+- Tempo médio por ciclo, com o YOLO na CPU de um Mac junto: 163 s com o 4B e 215 s com o 27B.
+- Em 20h15, as vistas F e G ficaram fora de foco num teste de esperas mais curtas na captura (nota no `manifest.json`).
 
 ## Conclusões
 
-1. **A deduplicação entre vistas é o que mais pesa.** Somar as vistas erra por ~55 pessoas por ciclo; contar cada pessoa uma vez, pela homografia, leva o erro para ~6.
-2. **O YOLO ajustado é o melhor custo-benefício.** MAE de 6,0 no teste, contra 14,5 antes do ajuste. O ajuste resolveu caixas repetidas e pedaços de gente nos close-ups (F1 de G: 0,53 → 1,00; H: 0,84 → 1,00).
-3. **O multimodal sozinho perde para o YOLO**, inclusive com 27B: deixa de ver gente no fundo e inventa pessoas, e os erros às vezes se compensam (MAE 8,0 no desenvolvimento, 25,5 no teste). Nos close-ups F e G ele responde "nenhuma pessoa" mesmo vendo a vista inteira.
-4. **YOLO + Qwen empata com o YOLO.** MAE de 5,0 e 5,5 contra 6,0, ou uma pessoa em dois ciclos. Os erros que sobram no YOLO são partes de gente de verdade, que um verificador "é uma pessoa?" aprova. O modelo de 27B não ganha do de 4B e custa mais.
+1. **A deduplicação entre vistas é o que mais pesa.** Somar as vistas erra por 29,5 pessoas por ciclo (44 a 66 nos ciclos cheios); contar cada pessoa uma vez, pela homografia, leva o erro para 2,5.
+2. **O YOLO ajustado é o melhor custo-benefício.** MAE de 2,5 no teste, contra 7,2 antes do ajuste. O ajuste resolveu caixas repetidas e pedaços de gente nos close-ups (F1 de G: 0,53 → 1,00; H: 0,89 → 1,00).
+3. **O multimodal sozinho perde para o YOLO**, inclusive com 27B: deixa de ver gente no fundo e inventa pessoas, e os erros às vezes se compensam (MAE 8,0 no desenvolvimento, 13,7 no teste). Nos close-ups F e G ele responde "nenhuma pessoa" mesmo vendo a vista inteira.
+4. **YOLO + Qwen empata com o YOLO.** MAE de 2,2 e 2,3 contra 2,5, ou duas pessoas em seis ciclos. Em 26/11, o Qwen aprovou 1513 de 1516 recortes do YOLO. Os erros que sobram no YOLO são partes de gente de verdade, que um verificador "é uma pessoa?" aprova. O modelo de 27B não ganha do de 4B e custa mais.
 5. **O erro que sobra é gente em pé.** Às 20h32, com 28 pessoas em pé, todos os métodos com YOLO deixam de contar 20 a 22 pessoas.
 
 ## Limitações
 
-- Desenvolvimento e teste vêm da mesma reunião, com 30 a 45 minutos de diferença: mesmas pessoas, cadeiras e luz. O teste é otimista para outras reuniões, sobretudo o YOLO ajustado.
+- O desenvolvimento e dois dos três ciclos cheios de teste vêm da mesma reunião, com 30 a 45 minutos de diferença: mesmas pessoas, cadeiras e luz.
 - O teste do YOLO de antes do ajuste foi visto durante o ajuste (uma rodada por versão), embora as escolhas tenham sido feitas só no desenvolvimento.
 - O raio de "mesma pessoa" da deduplicação (0,75) também foi escolhido no desenvolvimento. Ele vale para todos os métodos, mas é mais um parâmetro tirado da mesma reunião do teste.
-- São 2 ciclos de teste; diferenças de uma ou duas pessoas entre métodos estão dentro do ruído.
+- São 6 ciclos de teste; diferenças de uma ou duas pessoas entre métodos estão dentro do ruído. O MAE junta ciclos de 1 a 125 pessoas, então numa sala cheia o erro por ciclo é maior que ele.
 - Cada ciclo tem um anotador só, então não há medida do erro humano. O gabarito é tratado como verdade, sem margem de erro própria.
 - Nenhum ciclo de desenvolvimento tem gente em pé marcada (`E`), então a falha das 20h32 ainda não foi atacada.
 
@@ -221,19 +242,19 @@ O YOLO antes do ajuste é o `count_room.py` do commit `c9df6f6` (`git worktree a
 | Ideia | A câmera gira sobre o próprio centro óptico, então uma homografia leva um ponto de uma vista para outra em qualquer profundidade | Diagrama de um ponto projetado entre duas vistas, desenhado sem foto real |
 | Pipeline | Detecção (3 variantes) → `detections.csv` → deduplicação → total | Diagrama de blocos |
 | Gabarito | Rotulador próprio, um ponto por cabeça ligado entre vistas, do zero, 8 ciclos, protocolo dev/teste | Captura do rotulador com imagem sintética |
-| Resultados | Tabela do teste e gráfico de MAE por método, mais o efeito da deduplicação (55 → 6) | Barras de MAE; barras empilhadas de 0x / 1x / 2x+ / falsos positivos |
+| Resultados | Tabela do teste e gráfico de MAE por método, mais o efeito da deduplicação (29,5 → 2,5) | Barras de MAE; barras empilhadas de 0x / 1x / 2x+ / falsos positivos |
 | Análise | F1 por vista; onde o Qwen falha (close-ups) e onde todos falham (gente em pé) | Mapa de calor de F1 por vista e método |
 | Conclusões e limitações | Os cinco pontos acima, e uma reunião só | – |
 
 Cuidados:
 
-- Nenhuma foto real de reunião no pôster (LGPD). Use diagramas, imagens sintéticas ou fotos anonimizadas, com o rosto borrado e conferidas antes por alguém da equipe.
+- Nenhuma foto de reunião sem anonimizar no pôster (LGPD): só diagramas, imagens sintéticas ou fotos com o rosto borrado, conferidas antes por alguém da equipe (regras em [entrega.md](entrega.md)).
 - Números do pôster só dos ciclos de teste. Os de desenvolvimento servem para explicar as escolhas.
 
 Falta antes do pôster:
 
 - Se der tempo: um segundo anotador em algumas vistas de um ciclo cheio, para medir o erro humano numa sala cheia.
-- Se der tempo: uma segunda reunião rotulada como teste independente (próxima seção).
+- Feito: um ciclo de outra reunião (26/11, 20h06) rotulado como teste independente. Rotular os outros 12 ciclos de 26/11 ampliaria esse teste.
 
 ## Rodar de novo com mais ciclos
 

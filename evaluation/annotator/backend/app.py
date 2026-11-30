@@ -37,6 +37,7 @@ IMAGE_ROOT_CANDIDATES = [REPO_ROOT / "docs" / "imgs", REPO_ROOT / "snapshots"]  
 LOCALHOST = "127.0.0.1"  # never 0.0.0.0: the images show identifiable people
 DEFAULT_PORT = 8790
 FORMAT_VERSION = 1
+IMAGE_TYPES = {".jpg": "image/jpeg", ".png": "image/png"}  # .png: e.g. anonymized copies for screenshots
 
 RUN_NAME = re.compile(r"^\d{8}_\d{6}$")        # e.g. 20261022_194351; also blocks ../ in URLs
 VIEW_NAME = re.compile(r"^COUNT_[A-Z]$")
@@ -151,6 +152,11 @@ def create_app(images_root: Path, groundtruth_root: Path) -> FastAPI:
             raise HTTPException(400, "Nome de anotador: letras minúsculas, números, - ou _ (até 32)")
         return annotator
 
+    def image_file(run_dir, view):
+        """The view's image, .jpg first; None when there is none."""
+        return next((run_dir / f"{view}{suffix}" for suffix in IMAGE_TYPES
+                     if (run_dir / f"{view}{suffix}").is_file()), None)
+
     def label_file(run, annotator):
         return groundtruth_root / run / f"{annotator}.json"
 
@@ -162,7 +168,7 @@ def create_app(images_root: Path, groundtruth_root: Path) -> FastAPI:
     def list_runs():
         runs = []
         for run_dir in sorted(p for p in images_root.iterdir() if p.is_dir() and RUN_NAME.match(p.name)):
-            present = [view for view in views if (run_dir / f"{view}.jpg").is_file()]
+            present = [view for view in views if image_file(run_dir, view)]
             labels = []
             for path in sorted((groundtruth_root / run_dir.name).glob("*.json")):
                 try:
@@ -204,10 +210,11 @@ def create_app(images_root: Path, groundtruth_root: Path) -> FastAPI:
     def get_image(run: str, view: str):
         if not VIEW_NAME.match(view):
             raise HTTPException(404)
-        path = images_root / checked_run(run) / f"{view}.jpg"
-        if not path.is_file():
-            raise HTTPException(404, f"{view}.jpg não está em {path.parent}")
-        return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+        run_dir = images_root / checked_run(run)
+        path = image_file(run_dir, view)
+        if path is None:
+            raise HTTPException(404, f"{view}.jpg nem {view}.png está em {run_dir}")
+        return FileResponse(path, media_type=IMAGE_TYPES[path.suffix], headers={"Cache-Control": "no-store"})
 
     if FRONTEND_DIST.is_dir():
         app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
@@ -221,7 +228,7 @@ def default_images_root():
 def main():
     parser = argparse.ArgumentParser(description="Rotulador local do gabarito (pessoas por vista).")
     parser.add_argument("--images", type=Path, default=None,
-                        help="pasta com as execuções <run>/COUNT_X.jpg (padrão: docs/imgs ou snapshots)")
+                        help="pasta com as execuções <run>/COUNT_X.jpg ou .png (padrão: docs/imgs ou snapshots)")
     parser.add_argument("--labels", type=Path, default=GROUNDTRUTH_ROOT, help="onde gravar os rótulos")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--no-browser", action="store_true", help="não abrir o navegador")

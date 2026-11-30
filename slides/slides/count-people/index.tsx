@@ -42,24 +42,33 @@ if (typeof document !== 'undefined') {
 // Every number in the deck comes from here. Source: docs/experimentos.md (Dados, Calibração, Resultados),
 // which reads results/<método>/evaluation/test_runs.csv and test_views.csv.
 const N = {
+  // The 6 complete test cycles: 01/10 (3, near-empty room), 22/10 20h27 and 20h32, 26/11 20h06.
   test: {
-    naive: { e2027: 66, e2032: 44, mae: 55.0 },
-    yoloPretune: { e2027: 13, e2032: 16, mae: 14.5, f1: 0.87 },
-    yolo: { e2027: 0, e2032: -12, mae: 6.0, f1: 0.92 },
-    qwen4b: { e2027: 66, e2032: 63, mae: 64.5, f1: 0.67 },
-    qwen27b: { e2027: 13, e2032: 38, mae: 25.5, f1: 0.72 },
-    yoloQwen4b: { e2027: 0, e2032: -10, mae: 5.0, f1: 0.92 },
-    yoloQwen27b: { e2027: 1, e2032: -10, mae: 5.5, f1: 0.92 },
+    naive: { mae: 29.5 },
+    yoloPretune: { mae: 7.2, f1: 0.88 },
+    yolo: { mae: 2.5, f1: 0.93 },
+    qwen4b: { mae: 31.7, f1: 0.68 },
+    qwen27b: { mae: 13.7, f1: 0.74 },
+    yoloQwen4b: { mae: 2.2, f1: 0.93 },
+    yoloQwen27b: { mae: 2.3, f1: 0.93 },
   },
   f1PerView: {
-    yoloPretune: [0.97, 0.78, 0.92, 0.96, 0.96, 0.82, 0.53, 0.84, 0.88, 0.87, 0.86, 0.82],
-    yolo: [0.98, 0.9, 0.87, 0.96, 0.89, 0.83, 1.0, 1.0, 0.98, 0.94, 0.86, 0.88],
-    qwen27b: [0.79, 0.58, 0.38, 0.65, 0.59, 0.25, 0.0, 0.47, 0.75, 0.72, 0.79, 0.79],
-    yoloQwen4b: [0.98, 0.9, 0.87, 0.92, 0.89, 0.83, 1.0, 1.0, 0.99, 0.94, 0.86, 0.88],
+    yoloPretune: [0.94, 0.82, 0.91, 0.96, 0.94, 0.89, 0.53, 0.89, 0.87, 0.88, 0.88, 0.83],
+    yolo: [0.97, 0.91, 0.88, 0.94, 0.84, 0.91, 1.0, 1.0, 0.97, 0.96, 0.89, 0.89],
+    qwen27b: [0.78, 0.65, 0.48, 0.69, 0.55, 0.25, 0.0, 0.4, 0.76, 0.8, 0.81, 0.8],
+    yoloQwen4b: [0.97, 0.91, 0.88, 0.91, 0.83, 0.91, 1.0, 1.0, 0.98, 0.96, 0.88, 0.89],
   },
-  groundTruth: { dev1943: 121, dev2001: 129, test2027: 124, test2032: 125, standing2032: 28 },
+  groundTruth: { dev1943: 121, dev2001: 129, test2027: 124, test2032: 125, standing2032: 28, test2006: 111 },
   missedAt2032: { min: 20, max: 22 },
   calibration: { pairs: 15, errMin: 1.3, errMax: 2.0, matrices: 132, cycles: 7 },
+  // 26/11, no ground truth: people per cycle. Source: results/yolo/room_counts.csv and
+  // results/yolo_qwen4b_ollama/totals.csv. Minutes after 19h00.
+  meeting2611: {
+    minutes: [3, 24, 28, 40, 47, 54, 66, 69, 75, 91, 92, 93, 95],
+    yolo: [5, 32, 58, 92, 105, 109, 111, 114, 108, 92, 82, 51, 28],
+    yoloQwen4b: [5, 32, 59, 94, 106, 111, 112, 117, 110, 93, 81, 51, 28],
+    approved4b: { kept: 1513, of: 1516 },
+  },
 };
 
 const dec = (v: number, digits: number) => v.toFixed(digits).replace('.', ',');
@@ -539,7 +548,7 @@ const GroundTruth: Page = () => (
         <Bullet size={32}>Teste rodado uma única vez</Bullet>
       </Bullets>
       <Card style={{ padding: '32px 40px' }}>
-        <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', marginBottom: 8 }}>8 ciclos rotulados</div>
+        <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', marginBottom: 8 }}>8 ciclos rotulados de 12 vistas</div>
         <CycleRow when="22/10 19h43" split="desenvolvimento" people={`${N.groundTruth.dev1943} pessoas`} tone="outline" />
         <CycleRow when="22/10 20h01" split="desenvolvimento" people={`${N.groundTruth.dev2001} pessoas`} tone="outline" />
         <CycleRow when="22/10 20h27" split="teste" people={`${N.groundTruth.test2027} pessoas`} tone="primary" />
@@ -549,7 +558,8 @@ const GroundTruth: Page = () => (
           people={`${N.groundTruth.test2032} (${N.groundTruth.standing2032} em pé)`}
           tone="primary"
         />
-        <CycleRow when="01/10 · 4 ciclos" split="sala quase vazia" people="1 a 3 pessoas" tone="highlight" />
+        <CycleRow when="26/11 20h06" split="teste" people={`${N.groundTruth.test2006} pessoas`} tone="primary" />
+        <CycleRow when="01/10 · 3 ciclos" split="teste" people="1 a 3 pessoas" tone="primary" />
       </Card>
     </div>
   </Slide>
@@ -598,9 +608,9 @@ const Experiments: Page = () => (
 
 // ---------- 09 · resultados ----------
 
-const RESULT_COLS = '1fr 220px 220px 200px 240px';
+const RESULT_COLS = '1fr 220px 300px';
 
-type Result = { e2027: number; e2032: number; mae: number; f1?: number };
+type Result = { mae: number; f1?: number };
 
 const ResultRow = ({ name, r, best }: { name: string; r: Result; best?: boolean }) => (
   <div
@@ -617,15 +627,13 @@ const ResultRow = ({ name, r, best }: { name: string; r: Result; best?: boolean 
     }}
   >
     <span>{name}</span>
-    <span style={{ textAlign: 'right' }}>{signed(r.e2027)}</span>
-    <span style={{ textAlign: 'right' }}>{signed(r.e2032)}</span>
     <span style={{ textAlign: 'right' }}>{dec(r.mae, 1)}</span>
     <span style={{ textAlign: 'right' }}>{r.f1 === undefined ? '–' : dec(r.f1, 2)}</span>
   </div>
 );
 
 const Results: Page = () => (
-  <Slide eyebrow="RESULTADOS" title="Teste: 22/10, 20h27 e 20h32 (~125 pessoas)">
+  <Slide eyebrow="RESULTADOS" title="Teste: 6 ciclos, de 1 a 125 pessoas">
     <div
       style={{
         display: 'grid',
@@ -640,8 +648,6 @@ const Results: Page = () => (
       }}
     >
       <span>Método</span>
-      <span style={{ textAlign: 'right' }}>Erro 20h27</span>
-      <span style={{ textAlign: 'right' }}>Erro 20h32</span>
       <span style={{ textAlign: 'right' }}>MAE</span>
       <span style={{ textAlign: 'right' }}>F1 por imagem</span>
     </div>
@@ -653,7 +659,7 @@ const Results: Page = () => (
     <ResultRow name="YOLO + Qwen3.5-4B" r={N.test.yoloQwen4b} best />
     <ResultRow name="YOLO + Qwen3.8-27B" r={N.test.yoloQwen27b} />
     <p style={{ fontSize: 24, color: soft, margin: '24px 0 0' }}>
-      Erro = previsto − gabarito. MAE: erro absoluto médio, em pessoas por ciclo. A soma das vistas usa as detecções do YOLO
+      Ciclos de 01/10, 22/10 e 26/11, rodados uma vez, com tudo escolhido antes. MAE: erro absoluto médio no total, em pessoas por ciclo. A soma das vistas usa as detecções do YOLO
       ajustado.
     </p>
   </Slide>
@@ -763,14 +769,89 @@ const Analysis: Page = () => (
   </Slide>
 );
 
+// ---------- 11b · reunião de 26/11 ----------
+
+const CHART_W = 1700;
+const CHART_H = 420;
+const yolo2611 = '#a3404f'; // primary-light: passes the CVD check next to the orange, the dark primary does not
+
+const OccupancyLine = ({ values, color, filled }: { values: number[]; color: string; filled: boolean }) => {
+  const x = (m: number) => 80 + ((CHART_W - 100) * m) / 100;
+  const y = (n: number) => CHART_H - 40 - ((CHART_H - 80) * n) / 120;
+  const pts = values.map((n, i) => [x(N.meeting2611.minutes[i]), y(n)] as const);
+  return (
+    <g>
+      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={color} strokeWidth={4} />
+      {pts.map(([px, py], i) => (
+        <circle key={i} cx={px} cy={py} r={9} fill={filled ? color : '#ffffff'} stroke={color} strokeWidth={4} />
+      ))}
+    </g>
+  );
+};
+
+const LegendItem = ({ color, filled, children }: { color: string; filled: boolean; children: ReactNode }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, fontSize: 26 }}>
+    <svg width={48} height={24}>
+      <line x1={0} y1={12} x2={48} y2={12} stroke={color} strokeWidth={4} />
+      <circle cx={24} cy={12} r={8} fill={filled ? color : '#ffffff'} stroke={color} strokeWidth={4} />
+    </svg>
+    {children}
+  </span>
+);
+
+const Meeting2611: Page = () => {
+  const { minutes, yolo, yoloQwen4b } = N.meeting2611;
+  const peak = Math.max(...yolo);
+  const x = (m: number) => 80 + ((CHART_W - 100) * m) / 100;
+  const y = (n: number) => CHART_H - 40 - ((CHART_H - 80) * n) / 120;
+  return (
+    <Slide eyebrow="REUNIÃO DE 26/11" title="Uma reunião inteira: a sala enche e esvazia">
+      <div style={{ display: 'flex', gap: 48 }}>
+        <LegendItem color={yolo2611} filled>
+          YOLO ajustado
+        </LegendItem>
+        {yoloQwen4b.length > 0 && (
+          <LegendItem color={secondary} filled={false}>
+            YOLO + Qwen3.5-4B
+          </LegendItem>
+        )}
+      </div>
+      <svg width={CHART_W + 40} height={CHART_H} style={{ marginTop: 16, fontFamily: 'Roboto, sans-serif' }}>
+        {[0, 40, 80, 120].map((n) => (
+          <g key={n}>
+            <line x1={80} x2={CHART_W - 20} y1={y(n)} y2={y(n)} stroke={n === 0 ? outline : surface} strokeWidth={2} />
+            <text x={64} y={y(n) + 8} textAnchor="end" fontSize={22} fill={soft}>
+              {n}
+            </text>
+          </g>
+        ))}
+        {[0, 30, 60, 90].map((m) => (
+          <text key={m} x={x(m)} y={CHART_H - 4} textAnchor="middle" fontSize={22} fill={soft}>
+            {`${19 + Math.floor(m / 60)}h${m % 60 === 0 ? '00' : '30'}`}
+          </text>
+        ))}
+        <OccupancyLine values={yolo} color={yolo2611} filled />
+        {yoloQwen4b.length > 0 && <OccupancyLine values={yoloQwen4b} color={secondary} filled={false} />}
+        <text x={x(minutes[yolo.indexOf(peak)])} y={y(peak) - 24} textAnchor="middle" fontSize={26} fontWeight={700} fill="#222733">
+          {peak}
+        </text>
+      </svg>
+      <p style={{ fontSize: 26, color: soft, margin: '16px 0 0' }}>
+        13 ciclos de 26/11, das 19h03 às 20h35, sem nenhum ajuste novo. O Qwen aprovou {N.meeting2611.approved4b.kept} de {N.meeting2611.approved4b.of}{' '}
+        recortes do YOLO.
+      </p>
+    </Slide>
+  );
+};
+
 // ---------- 12 · conclusões ----------
 
 const Conclusions: Page = () => (
   <Slide eyebrow="CONCLUSÕES" title="O que os números dizem">
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
       <Numbered n={1}>
-        A deduplicação entre vistas é o que mais pesa: o erro cai de {dec(N.test.naive.mae, 0)} para{' '}
-        {dec(N.test.yolo.mae, 0)}
+        A deduplicação entre vistas é o que mais pesa: o erro cai de {dec(N.test.naive.mae, 1)} para{' '}
+        {dec(N.test.yolo.mae, 1)}
       </Numbered>
       <Numbered n={2}>
         O YOLO ajustado é o melhor custo-benefício: MAE de {dec(N.test.yolo.mae, 1)} (era {dec(N.test.yoloPretune.mae, 1)})
@@ -791,8 +872,8 @@ const Limitations: Page = () => (
   <Slide eyebrow="LIMITAÇÕES" title="O que estes números não mostram">
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 520px', gap: 64, alignItems: 'start' }}>
       <Bullets gap={24}>
-        <Bullet size={32}>Desenvolvimento e teste vêm da mesma reunião: o teste é otimista</Bullet>
-        <Bullet size={32}>Só 2 ciclos de teste: 1 ou 2 pessoas de diferença é ruído</Bullet>
+        <Bullet size={32}>Quase tudo de uma reunião: 26/11 confirma, mas é um ciclo só</Bullet>
+        <Bullet size={32}>Só 6 ciclos de teste: 1 ou 2 pessoas de diferença é ruído</Bullet>
         <Bullet size={32}>Um anotador por ciclo: o erro humano não foi medido</Bullet>
         <Bullet size={32}>Nenhum ciclo de desenvolvimento tem gente em pé marcada</Bullet>
         <Bullet size={32}>O gabarito só tem quem aparece em alguma vista</Bullet>
@@ -800,7 +881,7 @@ const Limitations: Page = () => (
       <Card style={{ background: surface, border: 'none' }}>
         <Chip tone="primary">PRÓXIMO PASSO</Chip>
         <p style={{ fontSize: 30, lineHeight: 1.45, margin: '24px 0 0' }}>
-          Rotular a reunião de 26/11, já capturada em 13 ciclos, como um teste independente.
+          Rotular os outros 12 ciclos de 26/11, já capturados, e ampliar o teste em outra reunião.
         </p>
       </Card>
     </div>
@@ -864,20 +945,12 @@ const GenAI: Page = () => (
           O gabarito foi rotulado à mão pela equipe.
         </p>
       </div>
-      <div
-        style={{
-          border: '3px dashed var(--osd-accent)',
-          borderRadius: 'var(--osd-radius)',
-          padding: 40,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Chip>A PREENCHER</Chip>
-        <div style={{ fontSize: 34, fontWeight: 700, marginTop: 24, color: 'var(--osd-accent)' }}>Prompts usados</div>
-        <p style={{ fontSize: 28, lineHeight: 1.45, margin: '16px 0 0' }}>
-          A disciplina pede os prompts e a explicação do código gerado. Liste aqui os principais prompts de cada integrante.
+      <Card style={{ background: surface, border: 'none' }}>
+        <Chip tone="primary">CÓDIGO GERADO</Chip>
+        <p style={{ fontSize: 30, lineHeight: 1.45, margin: '24px 0 0' }}>
+          A explicação de cada arquivo está no relatório, e cada integrante explica o código da própria parte.
         </p>
-      </div>
+      </Card>
     </div>
   </Slide>
 );
@@ -924,6 +997,7 @@ export default [
   Results,
   DedupEffect,
   Analysis,
+  Meeting2611,
   Conclusions,
   Limitations,
   Usage,
@@ -933,23 +1007,71 @@ export default [
 
 // Speaker notes, index-aligned with the page array above (undefined = page without notes).
 export const notes: (string | undefined)[] = [
-  undefined, // Cover
-  undefined, // Problem
-  undefined, // Camera
+  `Somos Anderson, Francisco, João Pedro e Leonardo. Este é o count-people: contar quantas pessoas há no auditório usando a câmera que já está lá.
+Vamos mostrar como contar cada pessoa uma vez só, mesmo vista por várias imagens, e comparar um detector clássico com modelos multimodais nessa tarefa.`, // Cover
+  `A pergunta é simples: quantas pessoas há no auditório agora?
+A sala já tem uma câmera PTZ, que filma os eventos. Queremos responder com ela, sem instalar nada.
+O problema é que nenhuma vista mostra a plateia inteira com resolução: no fundo, numa vista ampla, uma pessoa tem 40 a 80 pixels.
+Então a câmera passa por 12 vistas, e elas se sobrepõem. Quem aparece em duas vistas seria contado duas vezes.
+O objetivo é contar cada pessoa visível uma vez, sentada ou em pé.`, // Problem
+  `A câmera fica ao lado do palco, voltada para a plateia. Ela não informa a própria posição, então salvamos 12 presets, de COUNT_A a COUNT_L.
+Cinco são vistas amplas, que pegam a plateia de longe; sete são close-ups de blocos de assentos.
+A captura chama cada preset duas vezes, porque com uma só a imagem pode ficar fora de foco, e espera a imagem parar de mudar, olhando o tamanho do JPEG.
+Um ciclo das 12 vistas leva uns 55 segundos.
+E a câmera é do auditório: antes de capturar, conferimos se não há evento, e depois a devolvemos.`, // Camera
   `A ideia que destrava tudo: a câmera não anda, só gira e dá zoom em torno do próprio centro.
 Por isso não existe paralaxe, e uma matriz 3×3 leva qualquer pixel de uma vista ao mesmo ponto da sala na outra, em qualquer profundidade.
 Não lemos nada da câmera: estimamos a matriz das próprias fotos, com SIFT e RANSAC.
 O truque foi somar os casamentos dos 7 ciclos. Parede e cadeira casam em todos; quem se mexeu, em um só. Com um ciclo, metade dos pares era instável.
 Conferência sem gabarito: a mesma pessoa projetada cai a 4 a 6 px dela mesma na outra vista.`, // Homography
-  undefined, // Pipeline
+  `Este é o pipeline, igual para os três experimentos.
+Entram as 12 imagens de um ciclo. Um método de detecção acha as pessoas em cada vista e escreve sempre o mesmo arquivo, o detections.csv, com a caixa, um ponto-âncora e um score.
+A deduplicação lê só esse arquivo e devolve o total.
+Como só a detecção muda, qualquer diferença entre os resultados vem do detector, e a comparação é justa.`, // Pipeline
   `Aqui as 12 vistas viram um número só.
 Cada pessoa tem um ponto-âncora, o meio dos ombros no YOLO. Só esse ponto é projetado, porque a caixa muda de forma entre ângulos.
 Se ele cai perto de uma detecção da outra vista, é a mesma pessoa, e quem conta é a vista mais ampliada que também a viu.
 Se essa vista não a viu, por oclusão, conta quem viu. Assim ninguém some na passagem.
 Sem isso, somar as vistas contava quase metade das pessoas duas vezes.`, // Dedup
-  undefined, // GroundTruth
+  `Para comparar métodos, precisávamos saber quantas pessoas havia de fato. Fizemos um rotulador próprio, que roda só na máquina de quem rotula.
+Em cada vista, marcamos um ponto na cabeça de cada pessoa. Quem já foi marcado em outra vista aparece como fantasma, projetado pela mesma homografia, e um clique liga os dois pontos à mesma pessoa.
+Rotulamos do zero, sem as saídas de nenhum método na tela, para o gabarito não favorecer ninguém. Contamos toda pessoa visível, sentada ou em pé.
+São 8 ciclos de 12 vistas, com 950 cabeças marcadas à mão: 2 para desenvolvimento, onde escolhemos tudo; os outros 6 para teste, rodado uma vez só no fim: 3 com a sala quase vazia, 2 da mesma reunião e 1 de outra reunião, 26/11, rotulado com tudo já congelado.`, // GroundTruth
   `Começo pelo YOLO, o detector convolucional: YOLO26m-pose pré-treinado, sem nenhum treino nosso. Roda local numa GPU de 6 GB.
 Olha cada vista inteira e em blocos, porque no fundo da sala uma pessoa tem 40 a 80 px.
 A primeira versão contava a mais: caixas repetidas e pedaços de corpo cortados pela borda. Exigir um ponto do rosto e descartar o que o bloco corta resolveu; no desenvolvimento, o erro médio caiu de 7 para 1 pessoa por ciclo.
-Os outros dois experimentos só trocam esta etapa; deduplicação e avaliação são as mesmas.`, // Experiments
+Os outros dois experimentos só trocam esta etapa; deduplicação e avaliação são as mesmas.
+No segundo, o Qwen sozinho: um modelo multimodal, em dois tamanhos, 4B e 27B, no servidor Ollama da universidade, para nenhuma imagem sair dela. Cada vista vai em 6 blocos, e pedimos um ponto na cabeça de cada pessoa.
+No terceiro, os dois juntos: o YOLO propõe candidatos com confiança mais baixa, 0,15, e o Qwen olha cada recorte e responde se é uma pessoa. Fica quem passa de 50% de "sim", limiar escolhido no desenvolvimento.`, // Experiments
+  `Esta é a tabela do teste: seis ciclos, de três dias, de 1 a 125 pessoas, rodados uma vez, com tudo escolhido antes.
+O YOLO ajustado erra por 2,5 pessoas em média; antes do ajuste, por 7,2.
+O Qwen sozinho perde feio: 13,7 com o 27B e 31,7 com o 4B, que inventa dezenas de pessoas.
+O melhor número é do YOLO + Qwen 4B, 2,2. Mas são duas pessoas de diferença em seis ciclos: chamamos isso de empate, não de vitória.
+E olhando pessoa por pessoa, o Qwen não filtrou nenhum erro do YOLO: a pessoa a mais veio de baixar a confiança do YOLO, e o Qwen só aprovou.`, // Results
+  `Antes de comparar detectores, o que mais pesa é contar cada pessoa uma vez.
+Com as mesmas detecções do YOLO, somar as 12 vistas erra por 29,5 pessoas por ciclo, e por 44 a 66 nos ciclos cheios. Deduplicando pela homografia, o erro médio cai para 2,5.
+Nenhuma troca de detector chega perto dessa diferença.`, // DedupEffect
+  `Aqui está o F1 por vista, que separa onde cada método erra.
+Os métodos com YOLO ficam parecidos em todas as vistas. O ajuste resolveu os close-ups: G foi de 0,53 para 1,00.
+O Qwen 27B sozinho cai justo nos close-ups, onde as pessoas são maiores: em G, responde que não há ninguém, mesmo vendo a vista inteira.
+E o erro que todos os métodos com YOLO dividem é gente em pé: às 20h32, com 28 pessoas em pé, eles deixam de contar 20 a 22. Nenhum ciclo de desenvolvimento tinha gente em pé marcada, então o ajuste nunca viu esse caso.`, // Analysis
+  `Por fim, outra reunião: 13 ciclos de 26/11, das 19h03 às 20h35. Rodamos o sistema sem mudar nada, e a curva conta a história do evento: a sala enche até umas 114 pessoas e esvazia em poucos minutos depois das 20h30.
+E a linha laranja, o YOLO + Qwen 4B, quase coincide com a do YOLO: o Qwen aprovou 1513 de 1516 recortes. Ele não corrige o YOLO.`, // Meeting2611
+  `Fechando em cinco pontos.
+Um: a deduplicação entre vistas é o que mais pesa, de 29,5 para 2,5.
+Dois: o YOLO ajustado é o melhor custo-benefício, sem treino nenhum.
+Três: o multimodal sozinho perde para o YOLO, mesmo com 27 bilhões de parâmetros.
+Quatro: YOLO + Qwen empata com o YOLO. O que sobra de erro no YOLO são pedaços de gente de verdade, e um "é uma pessoa?" aprova esses pedaços.
+Cinco: o erro que sobra é gente em pé.`, // Conclusions
+  `Os limites destes números.
+Quase tudo vem de uma reunião, a de 22/10.
+São 6 ciclos de teste, então 1 ou 2 pessoas de diferença entre métodos é ruído.
+Cada ciclo teve um anotador só, e não medimos o erro humano.
+O próximo passo já está capturado: os outros 12 ciclos de 26/11. Rotulados, eles ampliam o teste com a segunda reunião.`, // Limitations
+  `Para usar: a captura grava as 12 vistas de um ciclo; o count_room conta com o YOLO; o verify roda o YOLO + Qwen, com o servidor no .env; a deduplicação vale para qualquer método; e o evaluate imprime a tabela contra o gabarito.
+Tudo roda local, e só a deduplicação, o avaliador e a captura não precisam de nenhum pacote.`, // Usage
+  `Usamos o Claude Code, com os modelos Opus e Sonnet, em código, documentação e no texto da entrega.
+Duas regras: nenhuma imagem de reunião foi mostrada ao assistente, e o gabarito foi rotulado à mão.
+A explicação de cada arquivo está no relatório, e cada um de nós explica o código da própria parte.`, // GenAI
+  `Obrigado! O código, o gabarito e as detecções estão no GitHub; as imagens não, por causa da LGPD.`, // Closing
 ];

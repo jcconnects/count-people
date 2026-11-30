@@ -3,15 +3,20 @@
 // Roteiro: seção "Roteiro do pôster" de docs/experimentos.md. Números só dos ciclos de teste.
 #import "common.typ": *
 
-#let band = 150mm
+#let band = 142mm
 #set document(title: "Contando pessoas num auditório com uma câmera PTZ")
 #set page(
   paper: "a1",
   margin: (x: 25mm, top: 22mm, bottom: 22mm),
   background: place(top + left, rect(width: 100%, height: band, fill: colors.primary)),
+  // In the bottom margin, so the cards get the whole page above it.
+  footer: align(center, text(size: 19pt, fill: colors.muted, font: body-font)[
+    Código, gabarito e detecções: #text(fill: colors.primary, weight: "bold")[github.com/jcconnects/count-people] · As imagens das reuniões não são publicadas (LGPD).
+  ]),
+  footer-descent: 6mm,
 )
 #set text(font: body-font, size: 22pt, lang: "pt", region: "br", fill: colors.text)
-#set par(leading: 0.55em)
+#set par(leading: 0.55em, spacing: 0.85em)
 #set list(marker: text(fill: colors.secondary)[•], spacing: 0.7em)
 #show table: set text(size: 17pt)
 #set table(stroke: (x, y) => (bottom: 1pt + colors.outline), inset: (x: 8pt, y: 7pt))
@@ -19,7 +24,7 @@
 
 // Material outlined card: flat, like the rest of the palette.
 #let card(title, body) = block(
-  width: 100%, breakable: false, inset: 10mm, radius: 4mm, below: 9mm,
+  width: 100%, breakable: false, inset: (x: 10mm, y: 8mm), radius: 4mm, spacing: 7mm,
   stroke: 2pt + colors.outline,
 )[
   #text(size: 34pt, weight: "bold", fill: colors.primary, title)
@@ -49,9 +54,15 @@
     Visão Computacional · INE410159 · UFSC · 2026.2
   ]
 ]
-#v(12mm)
+#v(16mm)
 
-#grid(columns: (1fr, 1fr), column-gutter: 14mm, [
+// The columns run down to the footer, and the flexible gaps between the cards share what is
+// left, so both end at the same line. A fr row would not do: it overshoots the page here.
+// The right column has less to say: its cards keep the left column's gap and leave the rest
+// at the bottom, instead of spreading out.
+#let gap-right = 3.2mm
+#let columns-height = 841mm - 2 * 22mm - (band - 22mm - 10mm) - 16mm - 20mm
+#grid(columns: (1fr, 1fr), rows: (columns-height,), column-gutter: 14mm, [
 
   #card[O problema][
     Quantas pessoas há no auditório durante uma reunião? A câmera PTZ que já filma os eventos passa por 12 vistas fixas, e a mesma pessoa aparece em várias delas: somar as vistas conta gente demais.
@@ -60,21 +71,18 @@
     #chip[12 vistas] #h(4mm) #chip[\~125 pessoas por reunião]
 
     #v(5mm)
-    #grid(
-      columns: (1fr,) * 12, column-gutter: 2mm,
-      ..views.map(v => {
-        let wide = v in ("A", "I", "J", "K", "L")
-        box(
-          width: 100%, inset: (y: 8pt), radius: 999pt,
-          fill: if wide { colors.primary-light } else { white },
-          stroke: 2pt + colors.primary-light,
-          align(center, text(size: 18pt, weight: "bold", fill: if wide { white } else { colors.primary-light }, v)),
-        )
-      }),
-    )
-    #v(2mm)
-    #text(size: 17pt, fill: colors.muted)[Preenchidas: vistas amplas. Contornadas: close-ups.]
+    #if photos [
+      #view-mosaic(columns: 4, gutter: 2.5mm, tag-size: 15pt, ring: 1.6mm)
+      #v(2mm)
+      #text(size: 17pt, fill: colors.muted)[Rostos borrados. Com contorno: as 5 vistas amplas; sem: os 7 close-ups.]
+    ] else [
+      #view-strip(size: 18pt)
+      #v(2mm)
+      #text(size: 17pt, fill: colors.muted)[Preenchidas: vistas amplas. Contornadas: close-ups.]
+    ]
   ]
+
+  #v(1fr)
 
   #card[A ideia][
     A câmera só gira e dá zoom em torno do próprio centro óptico. Então um ponto de uma vista vai para a outra por uma homografia, em qualquer profundidade:
@@ -86,8 +94,9 @@
     // The same person (orange) in a wide view and in a close-up; H carries one to the other.
     #let head(radius, hot) = circle(radius: radius, fill: if hot { colors.secondary } else { colors.outline })
     #let view-sketch(name, columns, rows, radius, hot) = block(
-      width: 100%, height: 36mm, radius: 4pt, fill: colors.surface, inset: 3mm,
+      width: 100%, height: 40mm, radius: 4pt, fill: colors.surface, inset: 3mm,
     )[
+      #set block(spacing: 2mm) // the paragraph gap would push the heads out of the box
       #text(size: 16pt, weight: "bold", fill: colors.primary, name)
       #align(center + horizon, grid(
         columns: columns, gutter: radius * 1.3,
@@ -106,36 +115,41 @@
     #text(size: 17pt, fill: colors.muted)[O mesmo ombro, projetado de uma vista na outra, cai a 4–6 px dele mesmo.]
   ]
 
+  #v(1fr)
+
   #card[O pipeline][
-    #grid(
-      columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr),
-      column-gutter: 3mm, align: horizon,
-      flow-box[12 imagens], text(fill: colors.secondary, arrow),
-      flow-box[detecção], text(fill: colors.secondary, arrow),
-      flow-box[detections .csv], text(fill: colors.secondary, arrow),
-      flow-box[dedupli­cação], text(fill: colors.secondary, arrow),
-      flow-box[total],
-    )
+    #pipeline-figure()
     #v(4mm)
-    Três experimentos trocam só a detecção: *YOLO*, *Qwen sozinho* e *YOLO + Qwen*, em que o Qwen confere cada recorte do YOLO. A deduplicação projeta cada pessoa nas outras vistas e a conta uma vez, pela vista mais ampliada que a viu.
+    Só a detecção muda: *YOLO*, *multimodal* (Qwen, 4B e 27B) ou *YOLO + multimodal*, que confere cada recorte do YOLO.
   ]
+
+
+  #v(1fr)
 
   #card[O gabarito][
     Rotulador próprio: um ponto por cabeça em cada vista, ligado entre as vistas pela mesma homografia. Rotulado do zero, sem as saídas dos métodos na tela.
 
     #v(3mm)
-    #chip[8 ciclos] #h(4mm) #chip[2 desenvolvimento · 2 teste · 4 sala vazia]
+    #chip[8 ciclos de 12 vistas] #h(4mm) #chip[2 desenvolvimento · 6 teste]
     #v(4mm)
-    #placeholder(height: 45mm)[Captura do rotulador com imagem sintética]
+    #if photos {
+      annotator-strip(caption-size: 15pt, captions: annotator-steps-short)
+    } else {
+      set text(size: 16pt)
+      annotator-sketch(height: 50mm)
+    }
   ]
+
+
+
 
 ], [
 
   #card[Resultados no teste][
-    Dois ciclos de \~125 pessoas, rodados uma única vez, com tudo escolhido antes nos ciclos de desenvolvimento.
+    Seis ciclos de teste, de três dias e com 1 a 125 pessoas, rodados uma única vez, com tudo escolhido antes no desenvolvimento.
 
     #v(3mm)
-    #mae-chart()
+    #mae-chart(bar: 1.6em, label-all: true)
     #v(2mm)
     #text(size: 17pt, fill: colors.muted)[Erro médio no total de pessoas (MAE).]
 
@@ -145,6 +159,7 @@
     #chip(fill: colors.primary, ink: white)[melhor: YOLO + Qwen3.5-4B, #fmt(mae("yolo_qwen4b_ollama", "test"))]
 
     #v(5mm)
+    #show table: set text(size: 19pt)
     #table(
       columns: (1fr, auto, auto),
       align: (x, y) => if x == 0 { left } else { right },
@@ -153,9 +168,11 @@
     )
   ]
 
+  #v(gap-right)
+
   #card[Onde cada um erra][
-    #set text(size: 16pt)
-    #f1-heatmap(keys: ("yolo_pretune", "yolo", "qwen_ollama", "yolo_qwen4b_ollama"))
+    #set text(size: 19pt)
+    #f1-heatmap()
     #set text(size: 22pt)
     #v(3mm)
     - O Qwen3.8-27B sozinho não vê ninguém no close-up G e quase ninguém no F.
@@ -163,17 +180,15 @@
     - Às 20h32, com 28 pessoas em pé, os métodos com YOLO deixam de contar 20 a 22 pessoas.
   ]
 
+  #v(gap-right)
+
   #card[Conclusões e limitações][
     - A deduplicação entre vistas é o que mais pesa.
     - O YOLO ajustado é o melhor custo-benefício.
     - O multimodal sozinho perde para o YOLO, mesmo com 27B.
-    - YOLO + Qwen empata com o YOLO: o que sobra são partes de gente de verdade.
+    - YOLO + multimodal empata com o YOLO: o que sobra são partes de gente de verdade.
+    - O erro que sobra é gente em pé.
     #v(2mm)
-    #text(fill: colors.muted)[Desenvolvimento e teste vêm da mesma reunião, então o teste é otimista. São dois ciclos de teste, com um anotador por ciclo.]
+    #text(fill: colors.muted)[Faltam ciclos rotulados: só 2 de desenvolvimento e 6 de teste, com um anotador por ciclo.]
   ]
-])
-
-#v(1fr)
-#align(center, text(size: 19pt, fill: colors.muted)[
-  Código, gabarito e detecções: #text(fill: colors.primary, weight: "bold")[github.com/jcconnects/count-people] · As imagens das reuniões não são publicadas (LGPD).
 ])

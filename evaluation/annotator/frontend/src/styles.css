@@ -99,15 +99,15 @@ main { position: relative; overflow: hidden; background: var(--stage); }
 .canvas img, .canvas svg { position: absolute; left: 0; top: 0; display: block; }
 .image-missing { display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 40px; }
 
-.point circle { fill: color-mix(in srgb, var(--point) 35%, transparent); stroke: var(--point); stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: pointer; }
-.point.standing circle { stroke: var(--standing); fill: color-mix(in srgb, var(--standing) 35%, transparent); }
-.point.uncertain circle { stroke-dasharray: 3 2; }
-.point.selected circle { stroke: var(--selected); fill: color-mix(in srgb, var(--selected) 40%, transparent); stroke-width: 2.5px; }
+.point circle { fill: color-mix(in srgb, var(--point) 45%, transparent); stroke: var(--point); stroke-width: 3px; filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000); vector-effect: non-scaling-stroke; cursor: pointer; }
+.point.standing circle { stroke: var(--standing); fill: color-mix(in srgb, var(--standing) 45%, transparent); }
+.point.uncertain circle { stroke-dasharray: 4 3; }
+.point.selected circle { stroke: var(--selected); fill: color-mix(in srgb, var(--selected) 50%, transparent); stroke-width: 3.5px; }
 .point text { fill: var(--selected); paint-order: stroke; stroke: #000; stroke-width: 3px; vector-effect: non-scaling-stroke; font-weight: 600; pointer-events: none; }
 
-.ghost circle { fill: transparent; stroke: var(--ghost); stroke-opacity: 0.75; stroke-width: 1.5px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; cursor: copy; }
-.ghost path { stroke: var(--selected); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
-.ghost.selected circle { stroke: var(--selected); stroke-opacity: 1; stroke-width: 2px; }
+.ghost circle { fill: color-mix(in srgb, var(--ghost) 15%, transparent); stroke: var(--ghost); stroke-opacity: 1; stroke-width: 2.5px; stroke-dasharray: 5 3; filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000); vector-effect: non-scaling-stroke; cursor: copy; }
+.ghost path { stroke: var(--selected); stroke-width: 2.5px; filter: drop-shadow(0 0 1px #000); vector-effect: non-scaling-stroke; pointer-events: none; }
+.ghost.selected circle { stroke: var(--selected); stroke-opacity: 1; stroke-width: 3px; }
 
 .view-badge {
   position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 6px;

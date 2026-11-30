@@ -945,23 +945,12 @@ const GenAI: Page = () => (
           O gabarito foi rotulado à mão pela equipe.
         </p>
       </div>
-      <div
-        style={{
-          border: '3px dashed var(--osd-accent)',
-          borderRadius: 'var(--osd-radius)',
-          padding: 40,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Chip>EXEMPLO DE PROMPT</Chip>
-        <p style={{ fontSize: 28, lineHeight: 1.45, margin: '24px 0 0', fontStyle: 'italic' }}>
-          “Quero que me ajude a finalizar o meu trabalho de visão computacional, completando o que falta de resultados no
-          pôster e documentos de apresentação e entrega.”
+      <Card style={{ background: surface, border: 'none' }}>
+        <Chip tone="primary">CÓDIGO GERADO</Chip>
+        <p style={{ fontSize: 30, lineHeight: 1.45, margin: '24px 0 0' }}>
+          A explicação de cada arquivo está no relatório, e cada integrante explica o código da própria parte.
         </p>
-        <p style={{ fontSize: 26, lineHeight: 1.45, margin: '24px 0 0', color: soft }}>
-          A explicação do código gerado, arquivo por arquivo, está no relatório.
-        </p>
-      </div>
+      </Card>
     </div>
   </Slide>
 );

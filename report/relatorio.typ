@@ -310,7 +310,7 @@ A disciplina pede que o uso de IA generativa seja assumido, com a ferramenta usa
 - redigir a documentação e as mensagens de commit;
 - montar os esqueletos do relatório, do pôster e dos slides, e depois completar o texto a partir de `docs/`.
 
-Duas regras valeram o tempo todo. Nenhuma imagem de reunião foi mostrada ao assistente: os resultados foram conferidos pelos CSVs, e as interfaces, com imagens sintéticas (o `CLAUDE.md` do repositório registra isso). E o gabarito foi rotulado à mão pela equipe, sem nenhuma pré-marcação.
+Desde 04/11, o `CLAUDE.md` proíbe mostrar imagens de reunião ao assistente, e os resultados são conferidos pelos CSVs. O gabarito foi rotulado à mão pela equipe, sem pré-marcação.
 
 == O código gerado, arquivo por arquivo
 

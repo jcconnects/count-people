@@ -1099,7 +1099,7 @@ O próximo passo já está capturado: os outros 12 ciclos de 26/11. Rotulados, e
   `Para usar: a captura grava as 12 vistas de um ciclo; o count_room conta com o YOLO; o verify roda o YOLO + Qwen, com o servidor no .env; a deduplicação vale para qualquer método; e o evaluate imprime a tabela contra o gabarito.
 Tudo roda local, e só a deduplicação, o avaliador e a captura não precisam de nenhum pacote.`, // Usage
   `Usamos o Claude Code, com os modelos Opus e Sonnet, em código, documentação e no texto da entrega.
-Duas regras: nenhuma imagem de reunião foi mostrada ao assistente, e o gabarito foi rotulado à mão.
+Desde 04/11, uma regra do repositório proíbe mostrar imagens de reunião ao assistente, e o gabarito foi rotulado à mão.
 A explicação de cada arquivo está no relatório, e cada um de nós explica o código da própria parte.`, // GenAI
   `Obrigado! O código, o gabarito e as detecções estão no GitHub; as imagens não, por causa da LGPD.`, // Closing
 ];

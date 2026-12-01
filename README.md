@@ -61,7 +61,7 @@ A disciplina pede que o uso de IA generativa seja declarado. A equipe usou o Cla
 - redigir a documentação e as mensagens de commit;
 - montar os esqueletos do relatório, do pôster e dos slides.
 
-O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md), nos READMEs das pastas e, arquivo por arquivo, na seção Uso de IA generativa do relatório.
+O gabarito foi rotulado à mão pela equipe, no rotulador. O que cada parte do código faz está explicado em [docs/pipeline.md](docs/pipeline.md), [docs/experimentos.md](docs/experimentos.md), nos READMEs das pastas e, arquivo por arquivo, na seção Uso de IA generativa do relatório, que também lista os prompts usados.
 
 ## Equipe
 

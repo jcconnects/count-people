@@ -26,7 +26,11 @@ Slides e pôster têm regras visuais: Roboto em todo o texto (outra fonte só nu
   - O PDF usa cópias em JPEG ao lado dos PNGs (1280 px nas vistas), para o arquivo ficar com ~3 MB em vez de ~36 MB. Depois de trocar uma foto, gere a cópia de novo: `.venv/bin/python -c "from PIL import Image; im = Image.open('X.png').convert('RGB'); im.thumbnail((1280, 1280)); im.save('X.jpg', quality=85)"`.
   - Nunca substitua as fotos de `snapshots/` pelas anonimizadas: os métodos precisam dos originais para rodar de novo.
   - Elas só entram compilando com `--input photos=1`. Sem isso, o relatório e o pôster usam os desenhos no lugar, e qualquer um compila.
-- **IA generativa:** a disciplina exige assumir o uso, dizer qual ferramenta e quais prompts, e explicar em detalhes o código gerado. A ferramenta está na seção Uso de IA generativa do README. Cada integrante põe os próprios prompts no relatório e precisa saber explicar o código da própria parte.
+- **IA generativa:** a disciplina exige assumir o uso, dizer qual ferramenta e quais prompts, e explicar em detalhes o código gerado. A ferramenta está na seção Uso de IA generativa do README. Cada integrante põe os próprios prompts na seção Prompts usados do relatório e precisa saber explicar o código da própria parte. O Claude Code guarda o que cada um digitou em `~/.claude/history.jsonl`; para listar os prompts deste projeto, com a data (no Windows, `python` no lugar de `python3`):
+
+  ```bash
+  python3 -c "import json,os,datetime as d;[print(d.datetime.fromtimestamp(e['timestamp']/1000).strftime('%d/%m'),e['display']) for e in map(json.loads,open(os.path.expanduser('~/.claude/history.jsonl'),encoding='utf-8')) if 'count-people' in e.get('project','')]"
+  ```
 - **Números do teste** no pôster e nos slides. Os do desenvolvimento explicam as escolhas. Todos saem de `results/*/evaluation/` e batem com `docs/experimentos.md`.
 
 ## Com o Claude Code

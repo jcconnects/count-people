@@ -303,7 +303,7 @@ Os próximos passos seguem as limitações. Primeiro, rotular os outros 12 ciclo
 )
 
 = Uso de IA generativa
-A disciplina pede que o uso de IA generativa seja assumido, com a ferramenta usada e a explicação do código gerado. A equipe usou o *Claude Code* (Anthropic), com os modelos Claude Opus 5.5 e Claude Sonnet 5.5, como assistente de programação no terminal, com acesso ao repositório. Ele foi usado para:
+A disciplina pede que o uso de IA generativa seja assumido, com a ferramenta usada, os prompts e a explicação do código gerado. A equipe usou o *Claude Code* (Anthropic), com os modelos Claude Opus 5.5 e Claude Sonnet 5.5, como assistente de programação no terminal, com acesso ao repositório. Ele foi usado para:
 
 - escrever e revisar código: captura, deduplicação, avaliação, rotulador, ajustes do YOLO e cliente do Ollama;
 - levantar os comandos da câmera (`docs/command-reference.md`);
@@ -332,5 +332,58 @@ Cada integrante revisou e sabe explicar o código da própria parte. O que cada 
   [`evaluation/annotator/`], [Rotulador: FastAPI servindo as imagens só em `127.0.0.1` e uma interface em React que desenha os pontos e os fantasmas projetados pela calibração.],
   [`occupancy/yolo/viewer.py`], [Visualizador local das contagens, só em `127.0.0.1`: mostra que vista contou cada pessoa.],
 )
+
+== Prompts usados
+
+Os prompts que geraram código, documentação ou partes da entrega, como foram digitados no Claude Code, com a data. Ficaram de fora as respostas curtas ("sim", "pode", "continue"), os comandos de terminal e as saídas coladas; cortes estão marcados com \[…\]. Cada integrante tirou os seus do histórico do próprio Claude Code (`~/.claude/history.jsonl`).
+
+=== João Pedro Schmidt Cordeiro
+
+#table(
+  columns: (auto, 1fr),
+  [Data], [Prompt],
+  [17/09], "I want to explore the possibilities of using the IP Camera in http://192.168.50.205/index.html Try to get all the possible http request commands",
+  [17/09], "Yes. And I want you to take photos of a 360. The goal here is to map all of the chairs so I can run a script to count how many people are sitting during the meeting",
+  [17/09], "We are using the camera now. So do everything that does not require the camera, and create tasks for the things that require the camera, so I can call you to do it later.",
+  [01/10], "I have added COUNT_A, COUNT_B ... until COUNT_L . I want you to make a script that changes to each preset of the camera and takes a screenshot of each preset. python script. Connect to http://192.168.50.205/",
+  [01/10], "Make the script run the invoke cmd twice before snapshotting. This makes sure the camera is focused",
+  [01/10], "Now, create the basic docs and also the claude documentation so the other participants that will work on this project have the basic context. Here is an excalidraw with the rough sketch [esboço colado, em texto e imagem]",
+  [02/10], "I need your help to delimit big responsabilities, or tasks. We are in a group of 4 people. Check if there is a way to sepparate this into 4 responsabilities. Ideally responsabilities that do not depend in one another and that after can be merged or have interfaces that connect to one another.",
+  [02/10], "Ok! Do it. And list me 3 ways to create and organize the tasks, so I can delegate them to the others. I am goinng to stay with the capture + scoring",
+  [02/10], "Write the docs all in portuguese. And we chose Github",
+  [04/10], "Count how many people are sitting: 20261001_185532 @20261001_185532",
+  [28/10], "What is the best way to share the photos with the other participants of the project?",
+  [23/11], "Give me an overview of what has been done and what still needs to be done in this project? You can check the moodle page to get more context: https://presencial.moodle.ufsc.br/course/view.php?id=53016",
+  [26/11], "Hoje eu consigo pegar mais imagens. Isso foi requisitado pelo time",
+  [26/11], "não bate, tem pessoas lá atrás em pé/sentado",
+  [26/11], "Me de o comando para capturar as imagens, contar e retornar para o preset original automaticamente",
+  [26/11], "Consegue tentar deixar as capturas das imagens mais rápidas? Pode diminuir mais o intervalo entre o preset novo e o utilizado para o foco e dominuir um pouco menos o invervalo entre presets diferentes. Entendeu?",
+  [26/11], "Não quero que a visão fique desfocada",
+  [26/11], "Existe algum dashboard html que eu posso comparar essas diversas execuções?",
+  [26/11], "Para fazer essa contagem as imagens saem do meu PC local? Ou é tudo feito localmente?",
+  [26/11], "pode fazer os commits e o push também desligue o envio de estatísticas ao yolo E faça um zip com todas as capturas até agora",
+  [27/11], "Esse trabalho já está apresentável? Já cumpre com os requisitos? Você pode acessar o moodle da matéria aqui: https://presencial.moodle.ufsc.br/course/view.php?id=53016",
+  [27/11], "Estava pensando em fazer os slides no openslides e o relatório em algo como opendocs ou similar, bem como o poster. É possível? Pode começar a atualizar o readme e fazer PR pra main. […]",
+  [27/11], "https://open-slide.dev/ E o opendocs eu queria ver um jeito de fazer o relatório as code",
+  [27/11], "Crie .claude e skills que ajudem os outros colegas se localizarem e finalizarem o relatório, poster e slides, bem como skills que ajudem na apresentação e na gravação do vídeo. Elas devem ser fáceis de entender",
+  [30/11], "Separe os slides em 4, para que cada um possa apresentar uma parte",
+  [30/11], [`/prepare-presentation` (skill do repositório: mensagem central, pitch de 1 minuto, divisão entre os quatro e perguntas prováveis)],
+  [30/11], "Escreva um html com o roteiro.",
+  [30/11], "Exportar esses slides para google slides está deixando tudo desformatado. Tem algum jeito de exportar para google slides mantendo a formatação?",
+  [30/11], "exporte cada slide como uma imagem separada da outra",
+  [30/11], "Adicione uma lista de prompts empregado no uso de IA durante esse trabalho",
+)
+
+=== Leonardo Fonseca Franchini
+
+#todo[os prompts do Leonardo, na mesma tabela. O comando que lista o histórico está em `docs/entrega.md`.]
+
+=== Anderson Simioni Assunção
+
+#todo[os prompts do Anderson, na mesma tabela. O comando que lista o histórico está em `docs/entrega.md`.]
+
+=== Francisco Bortolanza
+
+#todo[os prompts do Francisco, na mesma tabela. O comando que lista o histórico está em `docs/entrega.md`.]
 
 #bibliography("refs.bib", title: "Referências", style: "associacao-brasileira-de-normas-tecnicas")

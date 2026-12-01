@@ -13,8 +13,8 @@ Visão Computacional (INE410159), UFSC, 2026.2. Tudo vai pelo Moodle, nas tarefa
 |---|---|---|---|
 | Relatório | PDF de 10 a 20 páginas, com links para o dataset, o código (e a rede), os slides no Google Slides e o vídeo no YouTube. O PDF do pôster vai junto, nesta mesma tarefa | `report/relatorio.typ` | `typst compile --root . --font-path report/fonts --input photos=1 report/relatorio.typ` |
 | Código | .zip do repositório, dizendo de onde vem a rede neural usada | O repositório; a rede está na seção Modelos do README | Com tudo já na `main`: `git fetch && git archive --format=zip -o count-people.zip origin/main` |
-| Slides | PPTX ou ODP, mais o link do Google Slides. O último slide traz os links do YouTube e do GitHub | `slides/slides/count-people/` | Exportar o PPTX pela barra do deck e importar no Google Slides |
-| Vídeo | MP4 em 1920×1080 e H.265 (`-crf 28`), com o grupo apresentando os slides e exemplos de uso do código. A tela final mostra o endereço do vídeo no YouTube | Gravado pelo grupo, fora do repositório | Passos na skill `record-video` |
+| Slides | PPTX ou ODP, mais o link do Google Slides. O último slide traz os links do YouTube e do GitHub | `slides/slides/count-people/`; no [Google Slides](https://docs.google.com/presentation/d/1C3vRMyPC4mGWCsL5JQO5OiltwhcO_fJB/edit?usp=sharing) | Exportar o image PPTX pela barra do deck e abrir no Google Slides (skill `finish-slides`) |
+| Vídeo | MP4 em 1920×1080 e H.265 (`-crf 28`), com o grupo apresentando os slides e exemplos de uso do código. A tela final mostra o endereço do vídeo no YouTube | No YouTube, [youtu.be/1TfBZCvtDVU](https://youtu.be/1TfBZCvtDVU); o arquivo fica fora do repositório | Passos na skill `record-video` |
 | Pôster | PDF A1, em duas colunas | `report/poster.typ` | `typst compile --root . --font-path report/fonts --input photos=1 report/poster.typ` (com as fotos de `docs/imgs/entrega/`) |
 
 Slides e pôster têm regras visuais: Roboto em todo o texto (outra fonte só numa marca do próprio trabalho, como o logotipo `count-people_`), cores e elementos do Material Design v2, e nada do modelo de slides ou de pôster da UFSC.

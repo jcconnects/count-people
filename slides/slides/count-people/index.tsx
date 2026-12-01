@@ -972,9 +972,7 @@ const Closing: Page = () => (
     </div>
     <div style={{ fontSize: 88, fontWeight: 700, marginTop: 96 }}>Obrigado!</div>
     <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 48 }}>
-      <LinkRow label="VÍDEO NO YOUTUBE">
-        <Chip>a definir</Chip>
-      </LinkRow>
+      <LinkRow label="VÍDEO NO YOUTUBE">https://youtu.be/1TfBZCvtDVU</LinkRow>
       <LinkRow label="CÓDIGO NO GITHUB">https://github.com/jcconnects/count-people</LinkRow>
     </div>
   </div>

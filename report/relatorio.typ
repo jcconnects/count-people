@@ -297,8 +297,8 @@ Os próximos passos seguem as limitações. Primeiro, rotular os outros 12 ciclo
   [Código], link("https://github.com/jcconnects/count-people")[github.com/jcconnects/count-people],
   [Dataset], [Gabarito (`evaluation/groundtruth/`) e detecções (`results/`) no repositório, só com coordenadas. As imagens não são publicadas (LGPD).],
   [Redes neurais], [Pesos pré-treinados públicos; seção Modelos do `README.md`.],
-  [Slides], todo[link do Google Slides],
-  [Vídeo], todo[link do YouTube],
+  [Slides], link("https://docs.google.com/presentation/d/1C3vRMyPC4mGWCsL5JQO5OiltwhcO_fJB/edit?usp=sharing")[docs.google.com/presentation/d/1C3vRMyPC4mGWCsL5JQO5OiltwhcO_fJB],
+  [Vídeo], link("https://youtu.be/1TfBZCvtDVU")[youtu.be/1TfBZCvtDVU],
   [Pôster], [Anexo a este relatório (`report/poster.typ`).],
 )
 
